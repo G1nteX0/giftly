@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0913">
+    <title>GIFTLY — Digital Gifts</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="header">
+        <a href="#" class="logo">GIFTLY<span>.</span></a>
+
+        <nav class="nav">
+            <a href="#catalog">Каталог</a>
+            <a href="#about">О проекте</a>
+        </nav>
+
+        <div class="header-actions">
+            <button class="header-icon" id="favoritesNav" aria-label="Избранное">
+                ♡ <span id="favoritesCount">0</span>
+            </button>
+            <button class="cart-button" id="openCart">
+                🛒 Корзина <span id="cartCount">0</span>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-content">
+                <div class="hero-label">
+                    <span class="status-dot"></span>
+                    DIGITAL GIFTS MARKETPLACE
+                </div>
+
+                <h1>
+                    Дарите эмоции.<br>
+                    <span>Собирайте моменты.</span>
+                </h1>
+
+                <p>
+                    Откройте мир цифровых подарков.
+                    Выбирайте, сохраняйте и собирайте свою коллекцию.
+                </p>
+
+                <div class="hero-actions">
+                    <a href="#catalog" class="primary-button">Открыть каталог ↗</a>
+                    <a href="#about" class="secondary-button">О проекте</a>
+                </div>
+
+                <div class="hero-stats">
+                    <div>
+                        <strong>04+</strong>
+                        <span>Подарков</span>
+                    </div>
+                    <div>
+                        <strong>100%</strong>
+                        <span>Digital</span>
+                    </div>
+                    <div>
+                        <strong>∞</strong>
+                        <span>Возможностей</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-art">
+                <div class="orbit orbit-one"></div>
+                <div class="orbit orbit-two"></div>
+                <div class="hero-glow"></div>
+                <div class="hero-gift">🎁</div>
+                <div class="floating-card floating-one">✨ Unique</div>
+                <div class="floating-card floating-two">💜 Digital</div>
+                <div class="floating-card floating-three">⭐ Collect</div>
+            </div>
+        </section>
+
+        <section class="catalog section" id="catalog">
+            <div class="section-top">
+                <div>
+                    <p class="eyebrow">DISCOVER COLLECTION</p>
+                    <h2>Каталог подарков<span>.</span></h2>
+                    <p class="section-description">
+                        Найди подарок, который подходит именно тебе.
+                    </p>
+                </div>
+                <div class="catalog-total">
+                    <span id="totalProducts">0</span>
+                    <small>предметов</small>
+                </div>
+            </div>
+
+            <div class="catalog-toolbar">
+                <label class="search">
+                    <span>⌕</span>
+                    <input
+                        type="search"
+                        id="searchInput"
+                        placeholder="Поиск подарков..."
+                    >
+                </label>
+
+                <select id="sortSelect" aria-label="Сортировка">
+                    <option value="default">По умолчанию</option>
+                    <option value="cheap">Сначала дешевле</option>
+                    <option value="expensive">Сначала дороже</option>
+                    <option value="name">По названию</option>
+                </select>
+            </div>
+
+            <div class="catalog-layout">
+                <aside class="sidebar">
+                    <div class="filter-heading">
+                        <h3>Фильтры</h3>
+                        <button id="resetFilters">Сбросить</button>
+                    </div>
+
+                    <div class="filter-group">
+                        <h4>Категории</h4>
+
+                        <button class="category-button active" data-category="all">
+                            Все подарки <span>✦</span>
+                        </button>
+                        <button class="category-button" data-category="special">
+                            Special
+                        </button>
+                        <button class="category-button" data-category="rare">
+                            Rare
+                        </button>
+                        <button class="category-button" data-category="limited">
+                            Limited
+                        </button>
+                        <button class="category-button" data-category="popular">
+                            Popular
+                        </button>
+                    </div>
+
+                    <div class="filter-group">
+                        <h4>Цена</h4>
+                        <button class="price-button active" data-price="all">
+                            Любая цена
+                        </button>
+                        <button class="price-button" data-price="low">
+                            До 15 TON
+                        </button>
+                        <button class="price-button" data-price="high">
+                            От 15 TON
+                        </button>
+                    </div>
+                </aside>
+
+                <div class="catalog-content">
+                    <div class="catalog-results">
+                        <span id="resultsText">Все подарки</span>
+                        <span class="live-label">● COLLECTION LIVE</span>
+                    </div>
+
+                    <div class="gift-grid" id="giftGrid">
+
+                        <article class="gift-card"
+                            data-id="1"
+                            data-name="Birthday Cake"
+                            data-price="12"
+                            data-category="special"
+                            data-emoji="🎂"
+                            data-color="purple"
+                            data-description="Праздничный цифровой подарок для особенного момента.">
+                            <button class="favorite-button" aria-label="В избранное">♡</button>
+                            <div class="gift-art art-purple">
+                                <span class="art-tag">SPECIAL</span>
+                                <span class="gift-emoji">🎂</span>
+                                <span class="art-number">#001</span>
+                            </div>
+                            <div class="gift-details">
+                                <div class="gift-title-row">
+                                    <h3>Birthday Cake</h3>
+                                    <span class="rarity">★</span>
+                                </div>
+                                <p>Праздничная коллекция</p>
+                                <div class="gift-footer">
+                                    <strong>12 <small>TON</small></strong>
+                                    <button class="details-button">Подробнее ↗</button>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="gift-card"
+                            data-id="2"
+                            data-name="Plush Pepe"
+                            data-price="25"
+                            data-category="rare"
+                            data-emoji="🐸"
+                            data-color="blue"
+                            data-description="Коллекционный цифровой персонаж из редкой серии.">
+                            <button class="favorite-button" aria-label="В избранное">♡</button>
+                            <div class="gift-art art-blue">
+                                <span class="art-tag">RARE</span>
+                                <span class="gift-emoji">🐸</span>
+                                <span class="art-number">#002</span>
+                            </div>
+                            <div class="gift-details">
+                                <div class="gift-title-row">
+                                    <h3>Plush Pepe</h3>
+                                    <span class="rarity">★★★</span>
+                                </div>
+                                <p>Редкая коллекция</p>
+                                <div class="gift-footer">
+                                    <strong>25 <small>TON</small></strong>
+                                    <button class="details-button">Подробнее ↗</button>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="gift-card"
+                            data-id="3"
+                            data-name="Heart Locket"
+                            data-price="18"
+                            data-category="limited"
+                            data-emoji="💝"
+                            data-color="pink"
+                            data-description="Особенный подарок из ограниченной коллекции.">
+                            <button class="favorite-button" aria-label="В избранное">♡</button>
+                            <div class="gift-art art-pink">
+                                <span class="art-tag">LIMITED</span>
+                                <span class="gift-emoji">💝</span>
+                                <span class="art-number">#003</span>
+                            </div>
+                            <div class="gift-details">
+                                <div class="gift-title-row">
+                                    <h3>Heart Locket</h3>
+                                    <span class="rarity">★★</span>
+                                </div>
+                                <p>Лимитированная серия</p>
+                                <div class="gift-footer">
+                                    <strong>18 <small>TON</small></strong>
+                                    <button class="details-button">Подробнее ↗</button>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="gift-card"
+                            data-id="4"
+                            data-name="Stellar"
+                            data-price="9"
+                            data-category="popular"
+                            data-emoji="⭐"
+                            data-color="orange"
+                            data-description="Яркий цифровой подарок из популярной коллекции.">
+                            <button class="favorite-button" aria-label="В избранное">♡</button>
+                            <div class="gift-art art-orange">
+                                <span class="art-tag">POPULAR</span>
+                                <span class="gift-emoji">⭐</span>
+                                <span class="art-number">#004</span>
+                            </div>
+                            <div class="gift-details">
+                                <div class="gift-title-row">
+                                    <h3>Stellar</h3>
+                                    <span class="rarity">★</span>
+                                </div>
+                                <p>Популярная коллекция</p>
+                                <div class="gift-footer">
+                                    <strong>9 <small>TON</small></strong>
+                                    <button class="details-button">Подробнее ↗</button>
+                                </div>
+                            </div>
+                            </article>
+
+                    </div>
+
+                    <div class="empty-state" id="emptyMessage" hidden>
+                        <span>🔎</span>
+                        <h3>Ничего не найдено</h3>
+                        <p>Попробуй изменить поисковый запрос или фильтры.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="favorites-section section" id="favorites">
+            <div class="section-top">
+                <div>
+                    <p class="eyebrow">YOUR PERSONAL COLLECTION</p>
+                    <h2>Избранное<span>.</span></h2>
+                    <p class="section-description">Подарки, которые тебе понравились.</p>
+                </div>
+                <span class="favorites-counter" id="favoritesSectionCount">0 сохранено</span>
+            </div>
+
+            <div class="favorites-list" id="favoritesList">
+                <div class="empty-favorites">
+                    <span>♡</span>
+                    <p>Здесь пока пусто. Добавь подарок в избранное.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="about-section section" id="about">
+            <p class="eyebrow">ABOUT GIFTLY</p>
+            <h2>Больше, чем просто <span>подарок.</span></h2>
+            <p>
+                GIFTLY — учебный демонстрационный проект,
+                посвящённый миру цифровых подарков.
+                Здесь можно изучать каталог, сохранять избранное
+                и собирать корзину.
+            </p>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <a href="#" class="logo">GIFTLY<span>.</span></a>
+        <p>Digital gifts. New emotions.</p>
+        <span>© 2026 GIFTLY · Demo project</span>
+    </footer>
+
+    <!-- ОКНО КОРЗИНЫ -->
+    <div class="overlay" id="cartOverlay">
+        <div class="modal cart-modal">
+            <button class="modal-close" data-close="cartOverlay">×</button>
+            <p class="eyebrow">YOUR SELECTION</p>
+            <h2>Корзина</h2>
+
+            <div class="cart-items" id="cartItems"></div>
+
+            <div class="cart-bottom">
+                <div class="cart-total">
+                    <span>Итого</span>
+                    <strong id="cartTotal">0 TON</strong>
+                </div>
+                <button class="primary-button full-button" id="checkoutButton">
+                    Оформить заказ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ОКНО ПОДРОБНОСТЕЙ -->
+    <div class="overlay" id="productOverlay">
+        <div class="modal product-modal">
+            <button class="modal-close" data-close="productOverlay">×</button>
+            <div id="productModalContent"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GIFTLY — Admin Login</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+
+    <div class="background-glow glow-one"></div>
+    <div class="background-glow glow-two"></div>
+
+    <main class="login-wrapper">
+
+        <section class="login-card">
+
+            <div class="brand">
+                <div class="brand-icon">G</div>
+
+                <div class="brand-text">
+                    <h1>GIFTLY</h1>
+                    <span>ADMINISTRATION</span>
+                </div>
+            </div>
+
+            <div class="login-heading">
+                <span class="welcome-label">WELCOME BACK</span>
+
+                <h2>С возвращением</h2>
+
+                <p>
+                    Войдите в административную панель,
+                    чтобы управлять маркетплейсом.
+                </p>
+            </div>
+
+            <form id="loginForm">
+
+                <div class="input-group">
+                    <label for="username">Логин администратора</label>
+
+                    <div class="input-wrapper">
+                        <span class="input-icon">♙</span>
+
+                        <input
+                            type="text"
+                            id="username"
+                            placeholder="Введите логин"
+                            autocomplete="username"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Пароль</label>
+
+                    <div class="input-wrapper">
+                        <span class="input-icon">♙</span>
+
+                        <input
+                            type="password"
+                            id="password"
+                            placeholder="Введите пароль"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            id="togglePassword"
+                            aria-label="Показать пароль"
+                        >
+                            ◉
+                        </button>
+                    </div>
+                </div>
+
+                <div id="loginMessage" class="login-message"></div>
+
+                <button type="submit" class="login-button" id="loginButton">
+                    <span>Войти в панель</span>
+                    <span class="button-arrow">→</span>
+                </button>
+
+            </form>
+
+            <div class="login-footer">
+                <span class="security-dot"></span>
+                Защищённый доступ администратора
+            </div>
+
+        </section>
+
+        <footer class="page-footer">
+            © 2026 GIFTLY. All rights reserved.
+        </footer>
+
+    </main>
+
+    <script src="admin.js"></script>
+
+</body>
+</html>

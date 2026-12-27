@@ -766,3 +766,350 @@ tbody tr:hover {
     background: #e34460;
     color: white;
 }
+
+/* ===== GIFTLY CATALOG REDESIGN ===== */
+
+/* Поиск и фильтры */
+
+.catalog-controls {
+    display: grid;
+    grid-template-columns: minmax(200px, 1fr) 190px 190px;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.catalog-controls input,
+.catalog-controls select {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 0 14px;
+    background: #1b1827;
+    border: 1px solid #302a40;
+    border-radius: 10px;
+    color: #eee8ff;
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+    transition: 0.2s;
+}
+
+.catalog-controls input::placeholder {
+    color: #777084;
+}
+
+.catalog-controls input:focus,
+.catalog-controls select:focus {
+    border-color: #9562f7;
+    box-shadow: 0 0 0 3px rgba(149, 98, 247, 0.12);
+}
+
+.catalog-controls select {
+    cursor: pointer;
+}
+
+.catalog-controls select option {
+    background: #1b1827;
+    color: white;
+}
+
+/* Таблица */
+
+.table-wrapper {
+    border: 1px solid #292437;
+    border-radius: 12px;
+    background: #151320;
+}
+
+table {
+    border-spacing: 0;
+}
+
+thead {
+    background: #1b1827;
+}
+
+th {
+    padding: 16px 14px;
+    white-space: nowrap;
+    color: #a49bb8;
+    font-size: 10px;
+    text-transform: uppercase;
+}
+
+td {
+    padding: 17px 14px;
+    transition: background 0.2s;
+}
+
+tbody tr {
+    transition: background 0.2s;
+}
+
+tbody tr:hover {
+    background: rgba(149, 98, 247, 0.07);
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Кнопки действий */
+
+.action-edit,
+.action-delete {
+    padding: 9px 13px;
+    border-radius: 8px;
+    font-size: 11px;
+    transition: all 0.2s ease;
+}
+
+.action-edit:hover,
+.action-delete:hover {
+    transform: translateY(-2px);
+}
+
+/* Кнопка добавления */
+
+.primary-button {
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(126, 76, 230, 0.12);
+}
+
+.primary-button:active {
+    transform: scale(0.97);
+}
+
+/* Карточки статистики */
+
+.stat-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::after {
+    content: "";
+    position: absolute;
+    width: 90px;
+    height: 90px;
+    right: -35px;
+    bottom: -45px;
+    border-radius: 50%;
+    background: rgba(149, 98, 247, 0.06);
+    pointer-events: none;
+}
+
+/* Модальное окно */
+
+.modal {
+    scrollbar-width: thin;
+    scrollbar-color: #59427e #171525;
+}
+
+.modal-close {
+    transition: 0.2s;
+}
+
+.modal-close:hover {
+    background: #45365f;
+    transform: rotate(90deg);
+}
+
+/* Анимация появления */
+
+.content-card,
+.stat-card,
+.welcome-section {
+    animation: giftlyAppear 0.35s ease both;
+}
+
+@keyframes giftlyAppear {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Адаптация каталога */
+
+@media (max-width: 900px) {
+    .catalog-controls {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .catalog-controls input {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 550px) {
+    .catalog-controls {
+        grid-template-columns: 1fr;
+    }
+
+    .catalog-controls input {
+        grid-column: auto;
+    }
+
+    .content-card {
+        padding: 15px;
+    }
+
+    .section-header {
+        gap: 12px;
+    }
+
+    .action-edit,
+    .action-delete {
+        padding: 8px;
+        margin-bottom: 5px;
+    }
+}
+
+/* ===== GIFT TABLE VISUAL DESIGN ===== */
+
+/* Название подарка */
+
+.gift-name {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 150px;
+}
+
+.gift-emoji {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #29213d, #1d192b);
+    border: 1px solid #3b3052;
+    border-radius: 11px;
+    font-size: 19px;
+}
+
+.gift-title {
+    color: #eee8ff;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+/* Метки категорий */
+
+.category-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.category-popular {
+    color: #c5a5ff;
+    background: rgba(149, 98, 247, 0.15);
+    border: 1px solid rgba(149, 98, 247, 0.25);
+}
+
+.category-rare {
+    color: #80baff;
+    background: rgba(80, 160, 255, 0.13);
+    border: 1px solid rgba(80, 160, 255, 0.25);
+}
+
+.category-limited {
+    color: #ff91c9;
+    background: rgba(255, 100, 180, 0.13);
+    border: 1px solid rgba(255, 100, 180, 0.25);
+}
+
+.category-special {
+    color: #ffc078;
+    background: rgba(255, 165, 80, 0.13);
+    border: 1px solid rgba(255, 165, 80, 0.25);
+}
+
+/* Цена */
+
+.gift-price {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.gift-price-value {
+    color: #e4d3ff;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.gift-currency {
+    color: #a48acb;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+/* ID */
+
+.gift-id {
+    color: #817990;
+    font-size: 11px;
+    font-family: monospace;
+}
+
+/* Действия */
+
+.gift-actions {
+    white-space: nowrap;
+}
+
+.gift-actions button {
+    margin-bottom: 4px;
+}
+
+@media (max-width: 550px) {
+    .gift-name {
+        gap: 8px;
+    }
+
+    .gift-emoji {
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+    }
+
+    .gift-title {
+        font-size: 11px;
+    }
+}
+.image-preview-wrapper {
+    margin-top: 12px;
+}
+
+.image-preview-wrapper p {
+    color: #a7a1b5;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+#giftImagePreview {
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: #171322;
+}
+
+#giftImagePreview[hidden] {
+    display: none;
+}

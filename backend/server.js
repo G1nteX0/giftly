@@ -79,7 +79,8 @@ const allowedFields = [
     "emoji",
     "color",
     "description",
-    "tagline"
+    "tagline",
+    "image_url"
 ];
 
 function formatGift(row) {
@@ -329,24 +330,25 @@ app.post(
                 });
             }
 
-            const result = await pool.query(
-                `INSERT INTO gifts (
-                    name, price, currency, category,
-                    emoji, color, description, tagline
-                )
-                VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-                RETURNING *`,
-                [
-                    gift.name.trim(),
-                    gift.price,
-                    gift.currency,
-                    gift.category,
-                    gift.emoji,
-                    gift.color,
-                    gift.description,
-                    gift.tagline
-                ]
-            );
+       const result = await pool.query(
+    `INSERT INTO gifts (
+        name, price, currency, category,
+        emoji, color, description, tagline, image_url
+    )
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+    RETURNING *`,
+    [
+        gift.name.trim(),
+        gift.price,
+        gift.currency,
+        gift.category,
+        gift.emoji,
+        gift.color,
+        gift.description,
+        gift.tagline,
+        gift.image_url || null
+    ]
+);
 
             res.status(201).json({
                 status: "success",

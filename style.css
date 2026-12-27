@@ -1169,3 +1169,34 @@ select:focus-visible {
         padding: 23px 17px;
     }
 }
+
+/* Изображения подарков GIFTLY */
+
+.gift-art {
+    position: relative;
+    overflow: hidden;
+}
+
+.gift-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+}
+
+.gift-image[hidden] {
+    display: none;
+}
+
+.gift-art .gift-emoji {
+    position: relative;
+    z-index: 2;
+}
+
+.gift-art .art-tag,
+.gift-art .art-number {
+    position: relative;
+    z-index: 3;
+}

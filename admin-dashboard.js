@@ -1,7 +1,11 @@
 
 const API_URL = "http://localhost:3000/api";
 
-// Проверяем авторизацию
+let editingGiftId = null;
+let allGifts = [];
+
+// ===== AUTHORIZATION =====
+
 async function checkAdminAccess() {
     try {
         const response = await fetch(`${API_URL}/admin/me`, {
@@ -29,7 +33,8 @@ async function checkAdminAccess() {
     }
 }
 
-// Проверяем работу API
+// ===== API STATUS =====
+
 async function checkAPI() {
     const status = document.getElementById("apiStatus");
 
@@ -41,16 +46,152 @@ async function checkAPI() {
         }
 
         status.textContent = "Работает";
+
     } catch (error) {
         status.textContent = "Недоступен";
     }
 }
 
-// Загружаем подарки из PostgreSQL
+// ===== GIFT STATISTICS =====
 
-async function loadGifts() {
+function updateStatistics(gifts) {
+    const popular = gifts.filter(
+        gift => gift.category === "popular"
+    );
+
+    const rare = gifts.filter(
+        gift => gift.category === "rare"
+    );
+
+    const other = gifts.filter(
+        gift => ["special", "limited"].includes(gift.category)
+    );
+
+    document.getElementById("totalGifts").textContent = gifts.length;
+    document.getElementById("popularGifts").textContent = popular.length;
+    document.getElementById("rareGifts").textContent = rare.length;
+    document.getElementById("otherGifts").textContent = other.length;
+    document.getElementById("giftMenuCount").textContent = gifts.length;
+}
+
+// ===== RENDER GIFTS =====
+
+function renderGifts(gifts) {
     const tableBody = document.getElementById("giftTableBody");
 
+    tableBody.replaceChildren();
+
+    if (gifts.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 5;
+        cell.textContent = "Подарки не найдены";
+        cell.className = "loading-cell";
+
+        row.appendChild(cell);
+        tableBody.appendChild(row);
+
+        return;
+    }
+
+    gifts.forEach(gift => {
+        const row = document.createElement("tr");
+
+        // Название и эмодзи
+        const nameCell = document.createElement("td");
+        const nameWrapper = document.createElement("div");
+        const emoji = document.createElement("span");
+        const name = document.createElement("span");
+
+        nameWrapper.className = "gift-name";
+        emoji.className = "gift-emoji";
+        name.className = "gift-title";
+
+        emoji.textContent = gift.emoji || "🎁";
+        name.textContent = gift.name;
+
+        nameWrapper.append(emoji, name);
+        nameCell.appendChild(nameWrapper);
+
+        // Категория
+        const categoryCell = document.createElement("td");
+        const categoryBadge = document.createElement("span");
+
+        const categoryNames = {
+            popular: "Popular",
+            rare: "Rare",
+            limited: "Limited",
+            special: "Special"
+        };
+
+        categoryBadge.className =
+            `category-badge category-${gift.category}`;
+
+        categoryBadge.textContent =
+            categoryNames[gift.category] || gift.category;
+
+        categoryCell.appendChild(categoryBadge);
+
+        // Цена
+        const priceCell = document.createElement("td");
+        const priceWrapper = document.createElement("div");
+        const price = document.createElement("strong");
+        const currency = document.createElement("span");
+
+        priceWrapper.className = "gift-price";
+        price.className = "gift-price-value";
+        currency.className = "gift-currency";
+
+        price.textContent = gift.price;
+        currency.textContent = gift.currency || "TON";
+
+        priceWrapper.append(price, currency);
+        priceCell.appendChild(priceWrapper);
+
+        // ID
+        const idCell = document.createElement("td");
+        idCell.className = "gift-id";
+        idCell.textContent = `#${gift.id}`;
+
+        // Кнопки действий
+        const actionsCell = document.createElement("td");
+        actionsCell.className = "gift-actions";
+
+        const editButton = document.createElement("button");
+        editButton.textContent = "Изменить";
+        editButton.className = "action-edit";
+
+        editButton.addEventListener("click", () => {
+            editGift(gift);
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Удалить";
+        deleteButton.className = "action-delete";
+
+        deleteButton.addEventListener("click", () => {
+            deleteGift(gift.id);
+        });
+
+        actionsCell.append(editButton, deleteButton);
+
+        row.append(
+            nameCell,
+            categoryCell,
+            priceCell,
+            idCell,
+            actionsCell
+        );
+
+        tableBody.appendChild(row);
+    });
+}
+
+
+// ===== LOAD GIFTS =====
+
+async function loadGifts() {
     try {
         const response = await fetch(`${API_URL}/gifts`, {
             credentials: "include"
@@ -61,88 +202,24 @@ async function loadGifts() {
         }
 
         const data = await response.json();
-        const gifts = data.gifts;
 
-        // Статистика
-        const popular = gifts.filter(gift => gift.category === "popular");
-        const rare = gifts.filter(gift => gift.category === "rare");
-        const other = gifts.filter(gift =>
-            ["special", "limited"].includes(gift.category)
-        );
+        allGifts = data.gifts;
 
-        document.getElementById("totalGifts").textContent = gifts.length;
-        document.getElementById("popularGifts").textContent = popular.length;
-        document.getElementById("rareGifts").textContent = rare.length;
-        document.getElementById("otherGifts").textContent = other.length;
-        document.getElementById("giftMenuCount").textContent = gifts.length;
+        updateStatistics(allGifts);
 
-        document.getElementById("databaseStatus").textContent = "Подключена";
+        document.getElementById("databaseStatus").textContent =
+            "Подключена";
 
-        tableBody.replaceChildren();
-
-        const latestGifts = gifts.slice(-5).reverse();
-
-        if (latestGifts.length === 0) {
-            const row = document.createElement("tr");
-            const cell = document.createElement("td");
-
-            cell.colSpan = 5;
-            cell.textContent = "Подарков пока нет";
-            cell.className = "loading-cell";
-
-            row.appendChild(cell);
-            tableBody.appendChild(row);
-            return;
-        }
-
-        latestGifts.forEach(gift => {
-            const row = document.createElement("tr");
-
-            const nameCell = document.createElement("td");
-            const categoryCell = document.createElement("td");
-            const priceCell = document.createElement("td");
-            const idCell = document.createElement("td");
-            const actionsCell = document.createElement("td");
-
-            nameCell.textContent = `${gift.emoji || "🎁"} ${gift.name}`;
-            categoryCell.textContent = gift.category;
-            priceCell.textContent = `${gift.price} ${gift.currency}`;
-            idCell.textContent = `#${gift.id}`;
-
-            // Кнопка редактирования
-            const editButton = document.createElement("button");
-            editButton.textContent = "Изменить";
-            editButton.className = "action-edit";
-            editButton.addEventListener("click", () => {
-                editGift(gift);
-            });
-
-            // Кнопка удаления
-            const deleteButton = document.createElement("button");
-            deleteButton.textContent = "Удалить";
-            deleteButton.className = "action-delete";
-            deleteButton.addEventListener("click", () => {
-                deleteGift(gift.id);
-            });
-
-            actionsCell.append(editButton, deleteButton);
-
-            row.append(
-                nameCell,
-                categoryCell,
-                priceCell,
-                idCell,
-                actionsCell
-            );
-
-            tableBody.appendChild(row);
-        });
+        // Учитываем текущий поисковый запрос
+        applyGiftSearch();
 
     } catch (error) {
         console.error("Ошибка загрузки подарков:", error);
 
         document.getElementById("databaseStatus").textContent =
             "Ошибка подключения";
+
+        const tableBody = document.getElementById("giftTableBody");
 
         tableBody.replaceChildren();
 
@@ -158,39 +235,83 @@ async function loadGifts() {
     }
 }
 
-// Выход из аккаунта
-async function logout() {
-    const button = document.getElementById("logoutButton");
+// ===== GIFT SEARCH =====
 
-    button.disabled = true;
+// ===== GIFT SEARCH, FILTER AND SORT =====
 
-    try {
-        const response = await fetch(`${API_URL}/admin/logout`, {
-            method: "POST",
-            credentials: "include"
-        });
+const giftSearch = document.getElementById("giftSearch");
+const categoryFilter = document.getElementById("categoryFilter");
+const giftSort = document.getElementById("giftSort");
 
-        if (!response.ok) {
-            throw new Error("Не удалось выйти");
-        }
+function applyGiftSearch() {
+    const query = giftSearch.value.trim().toLowerCase();
+    const category = categoryFilter.value;
+    const sort = giftSort.value;
 
-        window.location.replace("admin.html");
+    // Поиск и фильтрация
+    let filteredGifts = allGifts.filter(gift => {
+        const name = String(gift.name).toLowerCase();
+        const id = String(gift.id);
 
-    } catch (error) {
-        alert("Ошибка выхода. Попробуй ещё раз.");
-        button.disabled = false;
+        const matchesSearch =
+            name.includes(query) || id.includes(query);
+
+        const matchesCategory =
+            category === "all" || gift.category === category;
+
+        return matchesSearch && matchesCategory;
+    });
+
+    // Сортировка
+    if (sort === "newest") {
+        filteredGifts.sort((a, b) => Number(b.id) - Number(a.id));
     }
+
+    if (sort === "priceAsc") {
+        filteredGifts.sort((a, b) => Number(a.price) - Number(b.price));
+    }
+
+    if (sort === "priceDesc") {
+        filteredGifts.sort((a, b) => Number(b.price) - Number(a.price));
+    }
+
+    if (sort === "nameAsc") {
+        filteredGifts.sort((a, b) =>
+            String(a.name).localeCompare(String(b.name), "ru")
+        );
+    }
+
+    renderGifts(filteredGifts);
 }
 
-// Обновление данных
+// Обработчики
+giftSearch.addEventListener("input", applyGiftSearch);
+categoryFilter.addEventListener("change", applyGiftSearch);
+giftSort.addEventListener("change", applyGiftSearch);
+
+
+// ===== DASHBOARD INITIALIZATION =====
+
 document.getElementById("refreshButton").addEventListener("click", async () => {
     await checkAPI();
     await loadGifts();
 });
+async function logout() {
+    try {
+        await fetch(`${API_URL}/admin/logout`, {
+            method: "POST",
+            credentials: "include"
+        });
 
+        window.location.href = "admin.html";
+
+    } catch (error) {
+        console.error("Ошибка выхода:", error);
+        alert("Не удалось выйти из аккаунта.");
+    }
+}
 document.getElementById("logoutButton").addEventListener("click", logout);
 
-// Запуск Dashboard
 async function initDashboard() {
     const authorized = await checkAdminAccess();
 
@@ -213,16 +334,55 @@ const closeGiftModal = document.getElementById("closeGiftModal");
 const cancelGiftButton = document.getElementById("cancelGiftButton");
 const giftForm = document.getElementById("giftForm");
 
-// Открытие окна
+const saveButton = document.getElementById("saveGiftButton");
+const formMessage = document.getElementById("giftFormMessage");
+
+// Открытие окна добавления
 function openGiftModal() {
+    editingGiftId = null;
+
     giftForm.reset();
-    document.getElementById("giftFormMessage").textContent = "";
+    formMessage.textContent = "";
+
+    saveButton.textContent = "Сохранить подарок";
+
+    giftModal.classList.add("active");
+    updateImagePreview("");
+}
+
+// Открытие окна редактирования
+function editGift(gift) {
+    editingGiftId = gift.id;
+
+    giftForm.reset();
+    formMessage.textContent = "";
+
+    document.getElementById("giftName").value = gift.name;
+    document.getElementById("giftPrice").value = gift.price;
+    document.getElementById("giftCurrency").value = gift.currency;
+    document.getElementById("giftCategory").value = gift.category;
+    document.getElementById("giftEmoji").value = gift.emoji || "";
+    document.getElementById("giftTagline").value = gift.tagline || "";
+
+    document.getElementById("giftDescription").value =
+        gift.description || "";
+    document.getElementById("giftImage").value =
+        gift.image_url || "";
+
+    updateImagePreview(gift.image_url || "");
+    saveButton.textContent = "Сохранить изменения";
+
     giftModal.classList.add("active");
 }
 
 // Закрытие окна
 function closeModal() {
     giftModal.classList.remove("active");
+
+    editingGiftId = null;
+
+    saveButton.textContent = "Сохранить подарок";
+    formMessage.textContent = "";
 }
 
 // Кнопки открытия
@@ -233,7 +393,7 @@ quickAddGiftButton.addEventListener("click", openGiftModal);
 closeGiftModal.addEventListener("click", closeModal);
 cancelGiftButton.addEventListener("click", closeModal);
 
-// Закрытие по нажатию на фон
+// Закрытие по фону
 giftModal.addEventListener("click", (event) => {
     if (event.target === giftModal) {
         closeModal();
@@ -247,37 +407,44 @@ document.addEventListener("keydown", (event) => {
     }
 });
 
-// ===== SAVE NEW GIFT =====
+// ===== SAVE / UPDATE GIFT =====
 
 giftForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const message = document.getElementById("giftFormMessage");
-    const saveButton = document.getElementById("saveGiftButton");
-
-    message.textContent = "";
+    formMessage.textContent = "";
 
     const gift = {
-        name: document.getElementById("giftName").value.trim(),
-        price: Number(document.getElementById("giftPrice").value),
-        currency: document.getElementById("giftCurrency").value,
-        category: document.getElementById("giftCategory").value,
-        emoji: document.getElementById("giftEmoji").value.trim(),
-        tagline: document.getElementById("giftTagline").value.trim(),
-        description: document.getElementById("giftDescription").value.trim()
-    };
+    name: document.getElementById("giftName").value.trim(),
+    price: Number(document.getElementById("giftPrice").value),
+    currency: document.getElementById("giftCurrency").value,
+    category: document.getElementById("giftCategory").value,
+    emoji: document.getElementById("giftEmoji").value.trim(),
+    tagline: document.getElementById("giftTagline").value.trim(),
+    description: document.getElementById("giftDescription").value.trim(),
+    image_url: document.getElementById("giftImage").value.trim()
+};
 
     if (!gift.name || !Number.isFinite(gift.price) || gift.price <= 0) {
-        message.textContent = "Проверь название и цену подарка.";
+        formMessage.textContent = "Проверь название и цену подарка.";
         return;
     }
 
+    const isEditing = editingGiftId !== null;
+
     saveButton.disabled = true;
-    saveButton.textContent = "Сохранение...";
+
+    saveButton.textContent = isEditing
+        ? "Обновление..."
+        : "Сохранение...";
 
     try {
-        const response = await fetch(`${API_URL}/gifts`, {
-            method: "POST",
+        const url = isEditing
+            ? `${API_URL}/gifts/${editingGiftId}`
+            : `${API_URL}/gifts`;
+
+        const response = await fetch(url, {
+            method: isEditing ? "PUT" : "POST",
             credentials: "include",
             headers: {
                 "Content-Type": "application/json"
@@ -288,19 +455,27 @@ giftForm.addEventListener("submit", async (event) => {
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.message || "Не удалось сохранить подарок.");
+            throw new Error(
+                data.message || "Не удалось сохранить подарок."
+            );
         }
 
         closeModal();
 
         await loadGifts();
 
-        alert("Подарок успешно добавлен!");
+        alert(
+            isEditing
+                ? "Подарок успешно обновлён!"
+                : "Подарок успешно добавлен!"
+        );
 
     } catch (error) {
-        message.textContent = error.message;
+        formMessage.textContent = error.message;
+
     } finally {
         saveButton.disabled = false;
+
         saveButton.textContent = "Сохранить подарок";
     }
 });
@@ -323,7 +498,9 @@ async function deleteGift(giftId) {
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.message || "Не удалось удалить подарок");
+            throw new Error(
+                data.message || "Не удалось удалить подарок"
+            );
         }
 
         await loadGifts();
@@ -335,3 +512,36 @@ async function deleteGift(giftId) {
         alert(error.message);
     }
 }
+// ===== IMAGE PREVIEW =====
+
+const giftImageInput = document.getElementById("giftImage");
+const giftImagePreview = document.getElementById("giftImagePreview");
+
+function updateImagePreview(url) {
+    giftImagePreview.hidden = true;
+    giftImagePreview.removeAttribute("src");
+
+    if (!url) return;
+
+    try {
+        const parsedUrl = new URL(url);
+
+        if (parsedUrl.protocol !== "https:") return;
+
+        giftImagePreview.src = parsedUrl.href;
+    } catch {
+        return;
+    }
+}
+
+giftImageInput.addEventListener("input", () => {
+    updateImagePreview(giftImageInput.value.trim());
+});
+
+giftImagePreview.addEventListener("load", () => {
+    giftImagePreview.hidden = false;
+});
+
+giftImagePreview.addEventListener("error", () => {
+    giftImagePreview.hidden = true;
+});

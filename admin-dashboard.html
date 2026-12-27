@@ -224,7 +224,28 @@
                 </button>
 
             </div>
+            <div class="catalog-controls">
+    <input
+        type="text"
+        id="giftSearch"
+        placeholder="Поиск по названию или ID..."
+    >
 
+    <select id="categoryFilter">
+        <option value="all">Все категории</option>
+        <option value="popular">Popular</option>
+        <option value="rare">Rare</option>
+        <option value="limited">Limited</option>
+        <option value="special">Special</option>
+    </select>
+
+    <select id="giftSort">
+        <option value="newest">Сначала новые</option>
+        <option value="priceAsc">Сначала дешевле</option>
+        <option value="priceDesc">Сначала дороже</option>
+        <option value="nameAsc">По названию А–Я</option>
+    </select>
+</div>
             <div class="table-wrapper">
 
                 <table>
@@ -238,6 +259,9 @@
                             <th>Действия</th>
                         </tr>
                     </thead>
+                    
+                    
+
 
                     <tbody id="giftTableBody">
 
@@ -328,6 +352,25 @@
                     maxlength="100" required
                     placeholder="Например, Golden Star">
             </div>
+            <div class="form-group">
+    <label for="giftImage">Ссылка на изображение</label>
+
+    <input
+        id="giftImage"
+        type="url"
+        placeholder="https://example.com/image.jpg"
+    >
+
+    <div class="image-preview-wrapper">
+        <p>Предпросмотр изображения</p>
+
+        <img
+            id="giftImagePreview"
+            alt="Предпросмотр подарка"
+            hidden
+        >
+    </div>
+</div>
 
             <div class="form-row">
                 <div class="form-group">

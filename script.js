@@ -1,9 +1,17 @@
+
 /* =========================
    GIFTLY 2.0 — ДАННЫЕ
 ========================= */
 
 let cards = [];
 let products = [];
+
+let favorites = loadData("giftly-favorites", []);
+let cart = loadData("giftly-cart", []);
+
+let activeCategory = "all";
+let activePrice = "all";
+let toastTimer;
 
 
 /* =========================
@@ -13,20 +21,12 @@ let products = [];
 function loadData(key, fallback) {
     try {
         const saved = localStorage.getItem(key);
-
-        if (saved === null) {
-            return fallback;
-        }
-
-        return JSON.parse(saved);
+        return saved === null ? fallback : JSON.parse(saved);
     } catch (error) {
-        console.warn("Не удалось загрузить данные:", error);
+        console.warn("Ошибка загрузки данных:", error);
         return fallback;
     }
 }
-
-let favorites = loadData("giftly-favorites", []);
-let cart = loadData("giftly-cart", []);
 
 function saveData() {
     localStorage.setItem("giftly-favorites", JSON.stringify(favorites));
@@ -54,10 +54,26 @@ const cartCount = document.querySelector("#cartCount");
 const cartItems = document.querySelector("#cartItems");
 const cartTotal = document.querySelector("#cartTotal");
 
-const cartOverlay = document.querySelector("#cartOverlay");
-const productOverlay = document.querySelector("#productOverlay");
-
 const toast = document.querySelector("#toast");
+
+
+/* =========================
+   УВЕДОМЛЕНИЯ
+========================= */
+
+function showToast(message) {
+    if (!toast) return;
+
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(function() {
+        toast.classList.remove("show");
+    }, 2500);
+}
+
 
 /* =========================
    СОЗДАНИЕ КАРТОЧЕК
@@ -71,59 +87,83 @@ function renderProducts() {
 
         card.className = "gift-card";
         card.dataset.id = product.id;
-        card.dataset.name = product.name;
+        card.dataset.name = product.name || "";
         card.dataset.price = product.price;
-        card.dataset.category = product.category;
-        card.dataset.emoji = product.emoji;
-        card.dataset.color = product.color;
-        card.dataset.description = product.description;
+        card.dataset.category = product.category || "";
+        card.dataset.emoji = product.emoji || "🎁";
+        card.dataset.color = product.color || "";
+        card.dataset.description = product.description || "";
 
         card.innerHTML = `
             <button class="favorite-button" aria-label="В избранное">♡</button>
 
-            <div class="gift-art art-${product.color}">
-                <span class="art-tag">${product.category.toUpperCase()}</span>
-                <span class="gift-emoji">${product.emoji}</span>
-                <span class="art-number">#${String(product.id).padStart(3, "0")}</span>
+            <div class="gift-art art-${product.color || ""}">
+                <span class="art-tag">${(product.category || "").toUpperCase()}</span>
+
+                <img
+                    class="gift-image"
+                    alt="${product.name || "Подарок"}"
+                    hidden
+                >
+
+                <span class="gift-emoji">${product.emoji || "🎁"}</span>
+
+                <span class="art-number">
+                    #${String(product.id).padStart(3, "0")}
+                </span>
             </div>
 
             <div class="gift-details">
                 <div class="gift-title-row">
-                    <h3>${product.name}</h3>
+                    <h3></h3>
                     <span class="rarity">★</span>
                 </div>
 
-                <p>${product.tagline}</p>
+                <p class="gift-tagline"></p>
 
                 <div class="gift-footer">
-                    <strong>${product.price} <small>${product.currency}</small></strong>
+                    <strong>
+                        ${product.price}
+                        <small>${product.currency || "TON"}</small>
+                    </strong>
+
                     <button class="details-button">Подробнее ↗</button>
                 </div>
             </div>
         `;
 
+        card.querySelector("h3").textContent = product.name || "Без названия";
+        card.querySelector(".gift-tagline").textContent = product.tagline || "";
+
+        const image = card.querySelector(".gift-image");
+        const emoji = card.querySelector(".gift-emoji");
+
+        image.addEventListener("load", function() {
+            image.hidden = false;
+            emoji.hidden = true;
+        });
+
+        image.addEventListener("error", function() {
+            image.hidden = true;
+            emoji.hidden = false;
+        });
+
+        if (product.image_url) {
+            try {
+                const imageUrl = new URL(product.image_url);
+
+                if (imageUrl.protocol === "https:" || imageUrl.protocol === "http:") {
+                    image.src = imageUrl.href;
+                }
+            } catch (error) {
+                console.warn("Некорректная ссылка изображения:", product.name);
+            }
+        }
+
         giftGrid.appendChild(card);
     });
 
-    cards = [...document.querySelectorAll(".gift-card")];
-}
-
-
-/* =========================
-   УВЕДОМЛЕНИЯ
-========================= */
-
-let toastTimer;
-
-function showToast(message) {
-    toast.textContent = message;
-    toast.classList.add("show");
-
-    clearTimeout(toastTimer);
-
-    toastTimer = setTimeout(function() {
-        toast.classList.remove("show");
-    }, 2500);
+    cards = [...giftGrid.querySelectorAll(".gift-card")];
 }
 
 
@@ -131,14 +171,13 @@ function showToast(message) {
    ПОИСК И ФИЛЬТРЫ
 ========================= */
 
-let activeCategory = "all";
-let activePrice = "all";
-
 function filterProducts() {
     const searchText = searchInput.value.trim().toLowerCase();
 
     let filteredProducts = products.filter(function(product) {
-        const matchesName = product.name.toLowerCase().includes(searchText);
+        const matchesName = (product.name || "")
+            .toLowerCase()
+            .includes(searchText);
 
         const matchesCategory =
             activeCategory === "all" ||
@@ -147,11 +186,11 @@ function filterProducts() {
         let matchesPrice = true;
 
         if (activePrice === "low") {
-            matchesPrice = product.price <= 15;
+            matchesPrice = Number(product.price) <= 15;
         }
 
         if (activePrice === "high") {
-            matchesPrice = product.price > 15;
+            matchesPrice = Number(product.price) > 15;
         }
 
         return matchesName && matchesCategory && matchesPrice;
@@ -160,21 +199,17 @@ function filterProducts() {
     const sortType = sortSelect.value;
 
     if (sortType === "cheap") {
-        filteredProducts.sort(function(a, b) {
-            return a.price - b.price;
-        });
+        filteredProducts.sort((a, b) => Number(a.price) - Number(b.price));
     }
 
     if (sortType === "expensive") {
-        filteredProducts.sort(function(a, b) {
-            return b.price - a.price;
-        });
+        filteredProducts.sort((a, b) => Number(b.price) - Number(a.price));
     }
 
     if (sortType === "name") {
-        filteredProducts.sort(function(a, b) {
-            return a.name.localeCompare(b.name);
-        });
+        filteredProducts.sort((a, b) =>
+            (a.name || "").localeCompare(b.name || "")
+        );
     }
 
     cards.forEach(function(card) {
@@ -186,9 +221,11 @@ function filterProducts() {
             return item.dataset.id === product.id;
         });
 
-        card.style.display = "block";
-        giftGrid.appendChild(card);
-        });
+        if (card) {
+            card.style.display = "block";
+            giftGrid.appendChild(card);
+        }
+    });
 
     totalProducts.textContent = filteredProducts.length;
 
@@ -252,17 +289,11 @@ document.querySelector("#resetFilters").addEventListener("click", function() {
     activePrice = "all";
 
     document.querySelectorAll(".category-button").forEach(function(button) {
-        button.classList.toggle(
-            "active",
-            button.dataset.category === "all"
-        );
+        button.classList.toggle("active", button.dataset.category === "all");
     });
 
     document.querySelectorAll(".price-button").forEach(function(button) {
-        button.classList.toggle(
-            "active",
-            button.dataset.price === "all"
-        );
+        button.classList.toggle("active", button.dataset.price === "all");
     });
 
     filterProducts();
@@ -274,20 +305,14 @@ document.querySelector("#resetFilters").addEventListener("click", function() {
 ========================= */
 
 function updateFavorites() {
-    const validFavorites = favorites.filter(function(id) {
-        return products.some(function(product) {
-            return product.id === id;
-        });
+    favorites = favorites.filter(function(id) {
+        return products.some(product => product.id === id);
     });
-
-    favorites = validFavorites;
 
     saveData();
 
     favoritesCount.textContent = favorites.length;
-
-    favoritesSectionCount.textContent =
-        favorites.length + " сохранено";
+    favoritesSectionCount.textContent = favorites.length + " сохранено";
 
     cards.forEach(function(card) {
         const button = card.querySelector(".favorite-button");
@@ -295,6 +320,7 @@ function updateFavorites() {
 
         button.classList.toggle("active", isFavorite);
         button.textContent = isFavorite ? "♥" : "♡";
+
         button.setAttribute(
             "aria-label",
             isFavorite ? "Удалить из избранного" : "Добавить в избранное"
@@ -310,15 +336,11 @@ function updateFavorites() {
                 <p>Здесь пока пусто. Добавь подарок в избранное.</p>
             </div>
         `;
-
         return;
     }
 
     favorites.forEach(function(id) {
-        const product = products.find(function(item) {
-            return item.id === id;
-        });
-
+        const product = products.find(item => item.id === id);
         if (!product) return;
 
         const item = document.createElement("div");
@@ -326,7 +348,7 @@ function updateFavorites() {
 
         const emoji = document.createElement("span");
         emoji.className = "favorite-item-emoji";
-        emoji.textContent = product.emoji;
+        emoji.textContent = product.emoji || "🎁";
 
         const info = document.createElement("div");
 
@@ -336,28 +358,23 @@ function updateFavorites() {
 
         const price = document.createElement("span");
         price.className = "favorite-item-price";
-        price.textContent = product.price + " TON";
+        price.textContent = product.price + " " + (product.currency || "TON");
 
         info.append(name, price);
         item.append(emoji, info);
-
         favoritesList.appendChild(item);
     });
 }
 
 giftGrid.addEventListener("click", function(event) {
     const button = event.target.closest(".favorite-button");
-
     if (!button) return;
 
     const card = button.closest(".gift-card");
     const id = card.dataset.id;
 
     if (favorites.includes(id)) {
-        favorites = favorites.filter(function(item) {
-            return item !== id;
-        });
-
+        favorites = favorites.filter(item => item !== id);
         showToast("Удалено из избранного");
     } else {
         favorites.push(id);
@@ -373,9 +390,7 @@ giftGrid.addEventListener("click", function(event) {
 ========================= */
 
 function addToCart(id) {
-    const existingItem = cart.find(function(item) {
-        return item.id === id;
-    });
+    const existingItem = cart.find(item => item.id === id);
 
     if (existingItem) {
         existingItem.quantity++;
@@ -394,9 +409,9 @@ function addToCart(id) {
 
 function updateCart() {
     cart = cart.filter(function(item) {
-        return products.some(function(product) {
-            return product.id === item.id;
-        }) && Number.isInteger(item.quantity) && item.quantity > 0;
+        return products.some(product => product.id === item.id) &&
+            Number.isInteger(item.quantity) &&
+            item.quantity > 0;
     });
 
     const totalQuantity = cart.reduce(function(sum, item) {
@@ -404,11 +419,8 @@ function updateCart() {
     }, 0);
 
     const totalPrice = cart.reduce(function(sum, item) {
-        const product = products.find(function(product) {
-            return product.id === item.id;
-        });
-
-        return sum + product.price * item.quantity;
+        const product = products.find(product => product.id === item.id);
+        return sum + Number(product.price) * item.quantity;
     }, 0);
 
     cartCount.textContent = totalQuantity;
@@ -426,16 +438,15 @@ function updateCart() {
     }
 
     cart.forEach(function(item) {
-        const product = products.find(function(product) {
-            return product.id === item.id;
-        });
+        const product = products.find(product => product.id === item.id);
+        if (!product) return;
 
         const row = document.createElement("div");
         row.className = "cart-item";
 
         const emoji = document.createElement("span");
         emoji.className = "cart-item-emoji";
-        emoji.textContent = product.emoji;
+        emoji.textContent = product.emoji || "🎁";
 
         const info = document.createElement("div");
         info.className = "cart-item-info";
@@ -444,8 +455,7 @@ function updateCart() {
         name.textContent = product.name;
 
         const price = document.createElement("span");
-        price.textContent =
-            product.price + " TON × " + item.quantity;
+        price.textContent = product.price + " TON × " + item.quantity;
 
         info.append(name, price);
 
@@ -466,9 +476,7 @@ function updateCart() {
 }
 
 function removeFromCart(id) {
-    cart = cart.filter(function(item) {
-        return item.id !== id;
-    });
+    cart = cart.filter(item => item.id !== id);
 
     updateCart();
     showToast("Подарок удалён из корзины");
@@ -476,12 +484,11 @@ function removeFromCart(id) {
 
 
 /* =========================
-   КНОПКИ ДОБАВЛЕНИЯ
+   КНОПКА ПОДРОБНОСТЕЙ
 ========================= */
 
 giftGrid.addEventListener("click", function(event) {
     const button = event.target.closest(".details-button");
-
     if (!button) return;
 
     const card = button.closest(".gift-card");
@@ -494,35 +501,34 @@ giftGrid.addEventListener("click", function(event) {
 ========================= */
 
 function openProduct(id) {
-    const product = products.find(function(item) {
-        return item.id === id;
-    });
-
+    const product = products.find(item => item.id === id);
     if (!product) return;
 
     const content = document.querySelector("#productModalContent");
 
     content.innerHTML = `
-        <div class="product-modal-art art-${product.color}">
-        ${product.emoji}
+        <div class="product-modal-art art-${product.color || ""}">
+            <span class="product-modal-emoji">${product.emoji || "🎁"}</span>
         </div>
 
-        <p class="eyebrow">${product.category.toUpperCase()} COLLECTION</p>
+        <p class="eyebrow">${(product.category || "").toUpperCase()} COLLECTION</p>
 
-        <h2>${product.name}</h2>
+        <h2 class="product-modal-name"></h2>
 
-        <p class="product-modal-description">
-            ${product.description}
-        </p>
+        <p class="product-modal-description"></p>
 
         <div class="product-modal-price">
-            ${product.price} TON
+            ${product.price} ${product.currency || "TON"}
         </div>
 
         <button class="primary-button full-button" id="modalAddToCart">
             Добавить в корзину
         </button>
     `;
+
+    content.querySelector(".product-modal-name").textContent = product.name || "";
+    content.querySelector(".product-modal-description").textContent =
+        product.description || "";
 
     document.querySelector("#modalAddToCart").addEventListener("click", function() {
         addToCart(id);
@@ -534,7 +540,7 @@ function openProduct(id) {
 
 
 /* =========================
-   ОКНА И МОДАЛЬНЫЕ ОКНА
+   МОДАЛЬНЫЕ ОКНА
 ========================= */
 
 function openModal(id) {
@@ -590,7 +596,7 @@ document.querySelector("#favoritesNav").addEventListener("click", function() {
 
 
 /* =========================
-   ОФОРМЛЕНИЕ ЗАКАЗА
+   ДЕМО-ЗАКАЗ
 ========================= */
 
 document.querySelector("#checkoutButton").addEventListener("click", function() {
@@ -611,26 +617,22 @@ document.querySelector("#checkoutButton").addEventListener("click", function() {
 
 
 /* =========================
-   ЗАПУСК ПРИ ОТКРЫТИИ САЙТА
+   ЗАГРУЗКА ПОДАРКОВ С СЕРВЕРА
 ========================= */
-
-filterProducts();
-updateFavorites();
-updateCart();
-
-console.log("GIFTLY 2.0 успешно запущен!");
-
-// Получаем каталог подарков с сервера GIFTLY
 
 async function loadGiftsFromServer() {
     try {
         const response = await fetch("http://localhost:3000/api/gifts");
 
         if (!response.ok) {
-            throw new Error("Ошибка получения каталога");
+            throw new Error("Ошибка получения каталога: " + response.status);
         }
 
         const data = await response.json();
+
+        if (!Array.isArray(data.gifts)) {
+            throw new Error("Сервер вернул неправильный формат каталога");
+        }
 
         products = data.gifts.map(function(gift) {
             return {
@@ -645,7 +647,7 @@ async function loadGiftsFromServer() {
         updateFavorites();
         updateCart();
 
-        console.log("GIFTLY: каталог загружен!", products);
+        console.log("GIFTLY: каталог успешно загружен!", products);
 
     } catch (error) {
         console.error("Ошибка загрузки каталога:", error);
@@ -653,6 +655,11 @@ async function loadGiftsFromServer() {
     }
 }
 
-loadGiftsFromServer();
+
+/* =========================
+   ЗАПУСК GIFTLY
+========================= */
+
+console.log("GIFTLY 2.0 запускается...");
 
 loadGiftsFromServer();

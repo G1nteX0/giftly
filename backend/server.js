@@ -237,7 +237,7 @@ app.post(
             res.clearCookie("giftly.sid", {
                 httpOnly: true,
                 sameSite: "lax",
-                secure: false
+                secure: process.env.NODE_ENV === "production"
             });
 
             res.json({

@@ -122,7 +122,10 @@ function cleanGift(data) {
 
     return gift;
 }
-
+// Главная страница
+app.get("/", (req, res) => {
+    res.redirect("/index.html");
+});
 // Проверка сервера
 app.get("/api/health", (req, res) => {
     res.json({

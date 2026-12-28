@@ -106,7 +106,8 @@ select:focus-visible {
 }
 
 .header-icon,
-.cart-button {
+.cart-button,
+.login-button {
     border: 1px solid var(--border);
     color: white;
     background: var(--surface);
@@ -114,11 +115,12 @@ select:focus-visible {
     padding: 10px 14px;
     transition: 0.2s;
 }
-
-.header-icon:hover,
-.cart-button:hover {
+    .header-icon:hover,
+.cart-button:hover,
+.login-button:hover {
     border-color: var(--purple);
 }
+
 
 .header-icon {
     font-size: 19px;
@@ -1199,4 +1201,13 @@ select:focus-visible {
 .gift-art .art-number {
     position: relative;
     z-index: 3;
+}
+.login-button {
+    border: 1px solid var(--border);
+    color: white;
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 10px 14px;
+    transition: 0.2s;
+    cursor: pointer;
 }

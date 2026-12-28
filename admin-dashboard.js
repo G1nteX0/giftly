@@ -1,5 +1,7 @@
 
-const API_URL = "http://localhost:3000/api";
+const API_URL = location.hostname === "localhost"
+    ? "http://localhost:3000/api"
+    : "/api";
 
 let editingGiftId = null;
 let allGifts = [];

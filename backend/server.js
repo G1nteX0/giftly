@@ -8,8 +8,8 @@ const pool = require("./db");
 
 const app = express();
 const PORT = 3000;
-
-const FRONTEND_URL = "http://localhost:5500";
+app.set("trust proxy", 1);
+const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5500";
 
 if (!process.env.SESSION_SECRET ||
     !process.env.ADMIN_USERNAME ||
@@ -51,11 +51,11 @@ app.use(session({
     resave: false,
     saveUninitialized: false,
     cookie: {
-        httpOnly: true,
-        secure: false,
-        sameSite: "lax",
-        maxAge: 1000 * 60 * 60 * 8
-    }
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 1000 * 60 * 60 * 8
+}
 }));
 
 // Проверка авторизации
@@ -494,6 +494,12 @@ app.delete(
 );
 
 // Запуск сервера
-app.listen(PORT, () => {
-    console.log(`GIFTLY server started: http://localhost:${PORT}`);
-});
+// Локальный запуск сервера
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log(`GIFTLY server started: http://localhost:${PORT}`);
+    });
+}
+
+// Экспорт приложения для Vercel
+module.exports = app;

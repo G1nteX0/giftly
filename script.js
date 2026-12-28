@@ -2,7 +2,9 @@
 /* =========================
    GIFTLY 2.0 — ДАННЫЕ
 ========================= */
-
+const API_URL = location.hostname === "localhost"
+    ? "http://localhost:3000/api"
+    : "/api";
 let cards = [];
 let products = [];
 
@@ -622,7 +624,7 @@ document.querySelector("#checkoutButton").addEventListener("click", function() {
 
 async function loadGiftsFromServer() {
     try {
-        const response = await fetch("http://localhost:3000/api/gifts");
+        const response = await fetch(`${API_URL}/gifts`);
 
         if (!response.ok) {
             throw new Error("Ошибка получения каталога: " + response.status);

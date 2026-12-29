@@ -1,0 +1,111 @@
+
+/* =========================
+   GIFTLY — PERSONAL CABINET
+========================= */
+
+body {
+    background:
+        radial-gradient(ellipse at 15% 0%, #21163d 0%, transparent 38%),
+        radial-gradient(ellipse at 90% 80%, #25142d 0%, transparent 35%),
+        var(--background);
+}
+
+/* HEADER */
+
+header {
+    min-height: 78px;
+    padding: 0 8%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(11, 9, 19, 0.88);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+}
+
+header .logo {
+    font-size: 25px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+}
+
+header > a:last-child {
+    color: var(--muted);
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+header > a:last-child:hover {
+    color: var(--purple);
+}
+
+/* PROFILE LAYOUT */
+
+.profile-container {
+    width: min(100% - 40px, 900px);
+    margin: 65px auto;
+}
+
+.profile-container h1 {
+    font-size: clamp(30px, 5vw, 42px);
+    margin-bottom: 12px;
+    letter-spacing: -1px;
+}
+
+.profile-card {
+    margin-top: 30px;
+    padding: 36px;
+    background: linear-gradient(145deg, #191426, #110e1b);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    box-shadow: 0 20px 70px rgba(0, 0, 0, 0.3);
+}
+
+.profile-card h2 {
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+#profileEmail {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 28px;
+    overflow-wrap: anywhere;
+}
+
+/* LOGOUT BUTTON */
+
+#logoutButton {
+    padding: 13px 22px;
+    border: 1px solid rgba(242, 138, 196, 0.3);
+    border-radius: 12px;
+    background: rgba(242, 138, 196, 0.08);
+    color: var(--pink);
+    font-weight: 600;
+    transition: 0.25s ease;
+}
+
+#logoutButton:hover {
+    background: rgba(242, 138, 196, 0.17);
+    border-color: var(--pink);
+    transform: translateY(-2px);
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    header {
+        padding: 0 20px;
+    }
+
+    .profile-container {
+        margin: 40px auto;
+    }
+
+    .profile-card {
+        padding: 24px 20px;
+    }
+}

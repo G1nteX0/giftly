@@ -9,7 +9,7 @@ const path = require("path");
 const app = express();
 const PORT = 3000;
 app.set("trust proxy", 1);
-const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5500";
+const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
 
 if (!process.env.SESSION_SECRET ||
     !process.env.ADMIN_USERNAME ||

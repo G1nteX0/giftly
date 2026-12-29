@@ -109,3 +109,149 @@ header > a:last-child:hover {
         padding: 24px 20px;
     }
 }
+
+/* =========================
+   ORDER HISTORY
+========================= */
+
+.orders-section {
+    margin-top: 45px;
+}
+
+.orders-section > h2 {
+    font-size: 27px;
+    margin-bottom: 22px;
+    letter-spacing: -0.5px;
+}
+
+#ordersList {
+    display: grid;
+    gap: 16px;
+}
+
+.order-card {
+    position: relative;
+    padding: 25px 28px;
+    background: linear-gradient(145deg, #191426, #110e1b);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    transition: 0.25s ease;
+}
+
+.order-card:hover {
+    border-color: rgba(167, 139, 250, 0.55);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+}
+
+.order-card h3 {
+    font-size: 20px;
+    margin-bottom: 16px;
+    color: var(--text);
+}
+
+.order-card p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 9px;
+}
+
+.order-card p:nth-of-type(1) {
+    color: var(--purple);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.order-card p:nth-of-type(2) {
+    display: inline-block;
+    padding: 6px 11px;
+    background: rgba(242, 138, 196, 0.09);
+    color: var(--pink);
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+    .orders-section {
+        margin-top: 35px;
+    }
+
+    .orders-section > h2 {
+        font-size: 23px;
+    }
+
+    .order-card {
+        padding: 22px 18px;
+    }
+}
+
+/* ORDER DETAILS */
+
+.order-details-button {
+    margin-top: 18px;
+    padding: 10px 16px;
+    border: 1px solid rgba(167, 139, 250, 0.35);
+    border-radius: 10px;
+    background: rgba(167, 139, 250, 0.08);
+    color: var(--purple);
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.order-details-button:hover:not(:disabled) {
+    background: rgba(167, 139, 250, 0.18);
+    border-color: var(--purple);
+}
+
+.order-details-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.order-details {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+}
+
+.order-details p {
+    margin: 10px 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.order-details[hidden] {
+    display: none;
+}
+
+/* ORDER STATUS COLORS */
+
+.order-status {
+    display: inline-block;
+    width: fit-content;
+    padding: 7px 12px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.order-status.status-pending {
+    color: #c4a7ff;
+    background: rgba(167, 139, 250, 0.12);
+}
+
+.order-status.status-paid {
+    color: #75d9ad;
+    background: rgba(117, 217, 173, 0.12);
+}
+
+.order-status.status-completed {
+    color: #75d9ad;
+    background: rgba(117, 217, 173, 0.12);
+}
+
+.order-status.status-cancelled {
+    color: #ff8585;
+    background: rgba(255, 100, 100, 0.12);
+}

@@ -5,7 +5,7 @@ const API_URL = location.hostname === "localhost"
 
 let editingGiftId = null;
 let allGifts = [];
-
+let allOrders = [];
 // ===== AUTHORIZATION =====
 
 async function checkAdminAccess() {
@@ -236,7 +236,127 @@ async function loadGifts() {
         tableBody.appendChild(row);
     }
 }
+// ===== ЗАГРУЗКА ЗАКАЗОВ =====
 
+async function loadOrders() {
+    const tableBody = document.getElementById("ordersTableBody");
+
+    tableBody.innerHTML = `
+        <tr>
+            <td colspan="7">Загрузка заказов...</td>
+        </tr>
+    `;
+
+    try {
+        const response = await fetch(`${API_URL}/admin/orders`, {
+            credentials: "include"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Не удалось загрузить заказы.");
+        }
+
+        allOrders = data.orders;
+        renderOrders();
+
+    } catch (error) {
+        console.error("Ошибка загрузки заказов:", error);
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="7">Ошибка загрузки заказов.</td>
+            </tr>
+        `;
+    }
+}
+// ===== ОТОБРАЖЕНИЕ ЗАКАЗОВ =====
+
+function renderOrders() {
+    const tableBody = document.getElementById("ordersTableBody");
+
+    tableBody.replaceChildren();
+
+    if (allOrders.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 7;
+        cell.textContent = "Заказов пока нет.";
+
+        row.appendChild(cell);
+        tableBody.appendChild(row);
+        return;
+    }
+
+    const statusNames = {
+        pending: "Ожидает обработки",
+        paid: "Оплачен",
+        completed: "Выполнен",
+        cancelled: "Отменён"
+    };
+
+    allOrders.forEach(order => {
+        const row = document.createElement("tr");
+
+        const values = [
+            `#${order.id}`,
+            `${order.username} (${order.email})`,
+            `${order.total_amount} ${order.currency}`,
+            order.items_count,
+            statusNames[order.status] || order.status,
+            new Date(order.created_at).toLocaleString("ru-RU")
+        ];
+
+        values.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        const actionCell = document.createElement("td");
+        const detailsButton = document.createElement("button");
+
+        detailsButton.textContent = "Подробнее";
+        detailsButton.className = "secondary-button";
+        detailsButton.dataset.orderId = order.id;
+
+        actionCell.appendChild(detailsButton);
+        row.appendChild(actionCell);
+
+        tableBody.appendChild(row);
+    });
+}
+// ===== ПЕРЕКЛЮЧЕНИЕ РАЗДЕЛОВ =====
+
+const overviewSections = [
+    document.getElementById("welcomeSection"),
+    document.getElementById("statsSection"),
+    document.getElementById("giftsSection"),
+    document.getElementById("bottomSection")
+];
+
+const ordersSection = document.getElementById("ordersSection");
+const ordersNavLink = document.getElementById("ordersNavLink");
+
+ordersNavLink.addEventListener("click", async (event) => {
+    event.preventDefault();
+
+    overviewSections.forEach(section => {
+        section.style.display = "none";
+    });
+
+    ordersSection.style.display = "block";
+
+    document.querySelectorAll(".nav-link").forEach(link => {
+        link.classList.remove("active");
+    });
+
+    ordersNavLink.classList.add("active");
+
+    await loadOrders();
+});
 // ===== GIFT SEARCH =====
 
 // ===== GIFT SEARCH, FILTER AND SORT =====
@@ -321,7 +441,8 @@ async function initDashboard() {
 
     await Promise.all([
         checkAPI(),
-        loadGifts()
+        loadGifts(),
+        loadOrders()
     ]);
 }
 

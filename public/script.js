@@ -601,20 +601,56 @@ document.querySelector("#favoritesNav").addEventListener("click", function() {
    ДЕМО-ЗАКАЗ
 ========================= */
 
-document.querySelector("#checkoutButton").addEventListener("click", function() {
+/* =========================
+   ОФОРМЛЕНИЕ ЗАКАЗА
+========================= */
+
+document.querySelector("#checkoutButton").addEventListener("click", async function() {
     if (cart.length === 0) {
         showToast("Сначала добавь подарок в корзину");
         return;
     }
 
-    const orderNumber = Math.floor(100000 + Math.random() * 900000);
+    const checkoutButton = this;
 
-    cart = [];
+    checkoutButton.disabled = true;
 
-    updateCart();
-    closeModal("cartOverlay");
+    try {
+        const response = await fetch(`${API_URL}/orders`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "include",
+            body: JSON.stringify({
+                items: cart.map(item => ({
+                    giftId: item.id,
+                    quantity: item.quantity
+                }))
+            })
+        });
 
-    showToast("Демо-заказ №" + orderNumber + " оформлен!");
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Не удалось оформить заказ.");
+        }
+
+        cart = [];
+
+        saveData();
+        updateCart();
+        closeModal("cartOverlay");
+
+        showToast("Заказ №" + data.order.id + " создан!");
+
+    } catch (error) {
+        console.error("Ошибка оформления заказа:", error);
+        showToast(error.message);
+
+    } finally {
+        checkoutButton.disabled = false;
+    }
 });
 
 

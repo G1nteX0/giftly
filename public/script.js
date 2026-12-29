@@ -665,3 +665,27 @@ async function loadGiftsFromServer() {
 console.log("GIFTLY 2.0 запускается...");
 
 loadGiftsFromServer();
+async function checkAuth() {
+    const loginButton = document.querySelector(".login-button");
+
+    if (!loginButton) return;
+
+    try {
+        const response = await fetch(`${API_URL}/auth/me`, {
+            credentials: "include"
+        });
+
+        if (!response.ok) return;
+
+        const data = await response.json();
+
+        if (data.status === "success" && data.user) {
+            loginButton.textContent = "Мой профиль";
+            loginButton.href = "profile.html";
+        }
+    } catch (error) {
+        console.error("Ошибка проверки авторизации:", error);
+    }
+}
+
+checkAuth();

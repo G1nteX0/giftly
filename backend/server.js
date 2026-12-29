@@ -5,7 +5,7 @@ const session = require("express-session");
 const PgSession = require("connect-pg-simple")(session);
 const bcrypt = require("bcryptjs");
 const pool = require("./db");
-
+const path = require("path");
 const app = express();
 const PORT = 3000;
 app.set("trust proxy", 1);
@@ -26,6 +26,8 @@ app.use(cors({
 }));
 
 app.use(express.json({ limit: "20kb" }));
+
+app.use(express.static(path.join(__dirname, "../public")));
 
 // Проверяем источник запросов, изменяющих данные
 function requireFrontendOrigin(req, res, next) {

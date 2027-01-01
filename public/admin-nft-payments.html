@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Платежи NFT — GIFTLY</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="home-refresh.css">
+    <link rel="stylesheet" href="payments.css">
+    <link rel="stylesheet" href="design.css">
+</head>
+<body>
+    <header class="header"><a href="admin-dashboard.html" class="logo">GIFTLY<span>.</span></a>
+        <nav class="nav"><a href="admin-dashboard.html">Панель администратора</a></nav>
+    </header>
+    <main class="payment-page">
+        <h1>Платежи NFT</h1>
+        <p>Последние 200 платежей. Статусы review требуют проверки в ЮKassa и Telegram.</p>
+        <button id="reloadPayments" class="primary-button">Обновить</button>
+        <p id="adminPaymentState" role="status"></p>
+        <div id="adminPaymentList"></div>
+    </main>
+    <script src="admin-nft-payments.js"></script>
+</body>
+</html>

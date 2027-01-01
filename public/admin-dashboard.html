@@ -12,6 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="admin-dashboard.css">
+    <link rel="stylesheet" href="admin-insights.css">
+    <link rel="stylesheet" href="design.css">
 </head>
 
 <body>
@@ -33,42 +35,27 @@
         <div class="menu-label">WORKSPACE</div>
 
         <nav class="navigation">
+            <a href="admin-nft-payments.html" class="nav-link"><span>₽</span> Платежи NFT</a>
 
-            <a href="#" class="nav-link active">
+            <a href="#overview" class="nav-link active" data-view="overview">
                 <span>▦</span>
                 Обзор
             </a>
 
-            <a href="#" class="nav-link">
+            <a href="#gifts" class="nav-link" data-view="gifts">
                 <span>🎁</span>
                 Подарки
                 <span class="nav-count" id="giftMenuCount">—</span>
             </a>
 
-           <a href="#" class="nav-link" id="ordersNavLink">
+           <a href="#orders" class="nav-link" id="ordersNavLink" data-view="orders">
     <span>▤</span>
     Заказы
 </a>
 
-            <a href="#" class="nav-link">
-                <span>♙</span>
-                Пользователи
-            </a>
-
-        </nav>
-
-        <div class="menu-label second-label">SYSTEM</div>
-
-        <nav class="navigation">
-
-            <a href="#" class="nav-link">
-                <span>⚙</span>
-                Настройки
-            </a>
-
-            <a href="#" class="nav-link">
-                <span>◷</span>
-                История действий
+            <a href="#analytics" class="nav-link" data-view="analytics">
+                <span>▥</span>
+                Аналитика
             </a>
 
         </nav>
@@ -105,7 +92,7 @@
                     GIFTLY <span>/</span> Dashboard
                 </div>
 
-                <h1>Обзор</h1>
+                <h1 id="dashboardTitle">Обзор</h1>
             </div>
 
             <div class="topbar-right">
@@ -121,8 +108,8 @@
 
         </header>
 
+        <section class="welcome-section" id="welcomeSection">
 
-        <section class="welcome-section" id="welcomeSection"></section>
 
             <div>
                 <span class="welcome-tag">ADMINISTRATION CENTER</span>
@@ -141,7 +128,7 @@
 
 
         <!-- Статистика -->
-        <section class="stats-grid" id="statsSection"></section>
+        <section class="stats-grid" id="statsSection">
 
             <div class="stat-card">
 
@@ -210,7 +197,7 @@
 
 
         <!-- Каталог -->
-        <section class="content-card" id="giftsSection"></section>
+        <section class="content-card" id="giftsSection">
 
             <div class="section-header">
 
@@ -281,7 +268,7 @@
 
 
         <!-- Нижние карточки -->
-        <section class="bottom-grid" id="bottomSection"></section>
+        <section class="bottom-grid" id="bottomSection">
 
             <div class="content-card quick-actions">
 
@@ -325,6 +312,92 @@
 
         </section>
 
+
+        <section class="content-card insights-panel" id="analyticsSection" hidden>
+            <div class="section-header">
+                <div>
+                    <span class="insights-eyebrow">СТАТИСТИКА МАРКЕТПЛЕЙСА</span>
+                    <h2>Аналитика заказов</h2>
+                    <p>Показатели по данным заказов за выбранный период</p>
+                </div>
+                <label class="insights-field">Период
+                    <select id="analyticsPeriod">
+                        <option value="30">Последние 30 дней</option>
+                        <option value="7">Последние 7 дней</option>
+                        <option value="90">Последние 90 дней</option>
+                        <option value="all">За всё время</option>
+                    </select>
+                </label>
+            </div>
+            <div class="insights-metrics" aria-live="polite">
+                <div class="insights-metric"><span>Заказы</span><strong id="metricOrders">—</strong></div>
+                <div class="insights-metric"><span>Сумма оплаченных и выполненных</span><strong id="metricRevenue">—</strong></div>
+                <div class="insights-metric"><span>Покупатели</span><strong id="metricCustomers">—</strong></div>
+            </div>
+            <div class="insights-distribution">
+                <h3>Распределение по статусам</h3>
+                <div id="statusDistribution" aria-live="polite"></div>
+            </div>
+        </section>
+
+<!-- РАЗДЕЛ ЗАКАЗОВ -->
+<section class="content-card" id="ordersSection" hidden>
+    <div class="section-header">
+        <div>
+            <h2>Все заказы</h2>
+            <p>Управление заказами пользователей</p>
+        </div>
+
+        <div class="insights-actions">
+            <button class="secondary-button" id="exportOrdersButton">Экспорт CSV</button>
+        <button class="primary-button" id="refreshOrdersButton">Обновить</button>
+        </div>
+    </div>
+
+    <div class="order-filters">
+        <label class="insights-field">Поиск
+            <input id="orderSearch" type="search" placeholder="ID, имя или почта">
+        </label>
+        <label class="insights-field">Статус
+            <select id="orderStatusFilter">
+                <option value="all">Все статусы</option>
+                <option value="pending">Ожидает обработки</option>
+                <option value="paid">Оплачен</option>
+                <option value="completed">Выполнен</option>
+                <option value="cancelled">Отменён</option>
+            </select>
+        </label>
+        <label class="insights-field">Сортировка
+            <select id="orderSort">
+                <option value="newest">Сначала новые</option>
+                <option value="oldest">Сначала старые</option>
+            </select>
+        </label>
+    </div>
+    <p class="order-result-count" id="orderResultCount" aria-live="polite"></p>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Заказ</th>
+                    <th>Покупатель</th>
+                    <th>Сумма</th>
+                    <th>Позиций</th>
+                    <th>Статус</th>
+                    <th>Дата</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+
+            <tbody id="ordersTableBody">
+                <tr>
+                    <td colspan="7">Загрузка заказов...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
 
         <footer class="dashboard-footer">
             © 2026 GIFTLY · Administration Panel
@@ -429,44 +502,31 @@
         </form>
     </div>
 </div>
-<!-- РАЗДЕЛ ЗАКАЗОВ -->
-<section class="content-card" id="ordersSection" style="display: none;">
-    <div class="section-header">
-        <div>
-            <h2>Все заказы</h2>
-            <p>Управление заказами пользователей</p>
+ <!-- Модальное окно подробностей заказа -->
+<div class="modal-overlay" id="orderModal">
+    <div class="modal">
+        <div class="modal-header">
+            <div>
+                <h2 id="orderModalTitle">Заказ</h2>
+                <p>Подробная информация о заказе</p>
+            </div>
+
+            <button class="modal-close" id="closeOrderModal">&times;</button>
         </div>
 
-        <button class="primary-button" id="refreshOrdersButton">
-            Обновить
-        </button>
-    </div>
+        <div id="orderDetails">
+            Загрузка информации...
+        </div>
 
-    <div class="table-container">
-        <table>
-            <thead>
-                <tr>
-                    <th>Заказ</th>
-                    <th>Покупатель</th>
-                    <th>Сумма</th>
-                    <th>Позиций</th>
-                    <th>Статус</th>
-                    <th>Дата</th>
-                    <th>Действия</th>
-                </tr>
-            </thead>
-
-            <tbody id="ordersTableBody">
-                <tr>
-                    <td colspan="7">Загрузка заказов...</td>
-                </tr>
-            </tbody>
-        </table>
+        <div class="modal-actions">
+            <button type="button" id="closeOrderButton">
+                Закрыть
+            </button>
+        </div>
     </div>
-</section>
+</div>
+<script src="app-core.js"></script>
+<script src="admin-insights.js"></script>
 <script src="admin-dashboard.js"></script>
-</body>
-</html>
-
 </body>
 </html>

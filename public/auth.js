@@ -14,9 +14,7 @@ const passwordInput = document.getElementById("password");
 
 let currentMode = "login";
 // Адрес API
-const API_URL = location.hostname === "localhost"
-    ? "http://localhost:3000/api"
-    : "/api";
+const API_URL = GiftlyApi.base;
 // Переключение режима авторизации
 function setAuthMode(mode) {
     currentMode = mode;
@@ -75,20 +73,10 @@ authForm.addEventListener("submit", async (event) => {
     authButton.textContent = "Подождите...";
 
     try {
-        const response = await fetch(`${API_URL}${endpoint}`, {
+        const result = await GiftlyApi.request(endpoint, {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            credentials: "include",
-            body: JSON.stringify(data)
+            json: data
         });
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            throw new Error(result.message || "Произошла ошибка.");
-        }
 
         alert(result.message);
 

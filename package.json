@@ -1,13 +1,24 @@
 {
+  "name": "giftly",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "backend"
+  ],
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test backend/test/app.test.js backend/test/gifts.test.js backend/test/telegram-gifts.test.js backend/test/telegram-market.test.js backend/test/nft-payments.test.js backend/test/project.test.js",
+    "db:tables": "npm run db:tables --workspace backend",
+    "db:orders": "npm run db:orders --workspace backend",
+    "db:seed": "npm run db:seed --workspace backend",
+    "db:migrate-gifts": "npm run db:migrate-gifts --workspace backend",
+    "admin:generate": "node backend/generate-admin.js",
+    "telegram:setup": "node backend/setup-telegram.js",
+    "telegram:market": "node backend/sync-telegram-market.mjs"
+  },
   "dependencies": {
     "@neon/config": "^1.20.0",
-    "@neon/env": "^2.2.1",
-    "bcryptjs": "^3.0.3",
-    "connect-pg-simple": "^10.0.0",
-    "cors": "^2.8.6",
-    "dotenv": "^18.0.10",
-    "express": "^5.3.0",
-    "express-session": "^1.19.0",
-    "pg": "^8.23.1"
+    "@neon/env": "^2.2.1"
   }
 }

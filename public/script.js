@@ -2,9 +2,7 @@
 /* =========================
    GIFTLY 2.0 — ДАННЫЕ
 ========================= */
-const API_URL = location.hostname === "localhost"
-    ? "http://localhost:3000/api"
-    : "/api";
+const API_URL = GiftlyApi.base;
 let cards = [];
 let products = [];
 
@@ -13,6 +11,8 @@ let cart = loadData("giftly-cart", []);
 
 let activeCategory = "all";
 let activePrice = "all";
+let showFavoritesOnly = false;
+let catalogLoadStatus = "loading";
 let toastTimer;
 
 
@@ -83,6 +83,12 @@ function showToast(message) {
 
 function renderProducts() {
     giftGrid.innerHTML = "";
+    const categoryNames = {
+        popular: "Популярный",
+        rare: "Редкий",
+        limited: "Лимитированный",
+        special: "Особенный"
+    };
 
     products.forEach(function(product) {
         const card = document.createElement("article");
@@ -95,6 +101,9 @@ function renderProducts() {
         card.dataset.emoji = product.emoji || "🎁";
         card.dataset.color = product.color || "";
         card.dataset.description = product.description || "";
+        if (product.color && CSS.supports("color", product.color)) {
+            card.style.setProperty("--card-accent", product.color);
+        }
 
         card.innerHTML = `
             <button class="favorite-button" aria-label="В избранное">♡</button>
@@ -118,24 +127,27 @@ function renderProducts() {
             <div class="gift-details">
                 <div class="gift-title-row">
                     <h3></h3>
-                    <span class="rarity">★</span>
+                    <span class="rarity" aria-hidden="true">✦</span>
                 </div>
 
                 <p class="gift-tagline"></p>
 
                 <div class="gift-footer">
-                    <strong>
-                        ${product.price}
-                        <small>${product.currency || "TON"}</small>
-                    </strong>
-
-                    <button class="details-button">Подробнее ↗</button>
+                    <div class="gift-price-block">
+                        <span>Цена</span>
+                        <strong>${product.price} <small>${product.currency || "TON"}</small></strong>
+                    </div>
+                    <div class="gift-card-actions">
+                        <button class="details-button" type="button">Подробнее ↗</button>
+                        <button class="card-cart-button" type="button" aria-label="Добавить в корзину" title="Добавить в корзину">+</button>
+                    </div>
                 </div>
             </div>
         `;
 
         card.querySelector("h3").textContent = product.name || "Без названия";
-        card.querySelector(".gift-tagline").textContent = product.tagline || "";
+        card.querySelector(".art-tag").textContent = categoryNames[product.category] || "Коллекция";
+        card.querySelector(".gift-tagline").textContent = product.tagline || "Цифровой подарок GIFTLY";
 
         const image = card.querySelector(".gift-image");
         const emoji = card.querySelector(".gift-emoji");
@@ -195,7 +207,8 @@ function filterProducts() {
             matchesPrice = Number(product.price) > 15;
         }
 
-        return matchesName && matchesCategory && matchesPrice;
+        const matchesFavorites = !showFavoritesOnly || favorites.includes(product.id);
+        return matchesName && matchesCategory && matchesPrice && matchesFavorites;
     });
 
     const sortType = sortSelect.value;
@@ -212,6 +225,10 @@ function filterProducts() {
         filteredProducts.sort((a, b) =>
             (a.name || "").localeCompare(b.name || "")
         );
+    }
+
+    if (sortType === "newest") {
+        filteredProducts.sort((a, b) => Number(b.id) - Number(a.id));
     }
 
     cards.forEach(function(card) {
@@ -237,6 +254,9 @@ function filterProducts() {
             : "Найдено: " + filteredProducts.length;
 
     emptyMessage.hidden = filteredProducts.length !== 0;
+    document.dispatchEvent(new CustomEvent("giftly:filters-changed", {
+        detail: { category: activeCategory, favoritesOnly: showFavoritesOnly }
+    }));
 }
 
 searchInput.addEventListener("input", filterProducts);
@@ -289,6 +309,7 @@ document.querySelector("#resetFilters").addEventListener("click", function() {
 
     activeCategory = "all";
     activePrice = "all";
+    showFavoritesOnly = false;
 
     document.querySelectorAll(".category-button").forEach(function(button) {
         button.classList.toggle("active", button.dataset.category === "all");
@@ -384,6 +405,7 @@ giftGrid.addEventListener("click", function(event) {
     }
 
     updateFavorites();
+    if (showFavoritesOnly) filterProducts();
 });
 
 
@@ -420,13 +442,17 @@ function updateCart() {
         return sum + item.quantity;
     }, 0);
 
-    const totalPrice = cart.reduce(function(sum, item) {
+    const totals = new Map();
+    for (const item of cart) {
         const product = products.find(product => product.id === item.id);
-        return sum + Number(product.price) * item.quantity;
-    }, 0);
+        const currency = product.currency || "TON";
+        totals.set(currency, (totals.get(currency) || 0) + Number(product.price) * item.quantity);
+    }
 
     cartCount.textContent = totalQuantity;
-    cartTotal.textContent = totalPrice + " TON";
+    cartTotal.textContent = [...totals].map(([currency, amount]) =>
+        amount.toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " " + currency
+    ).join(" + ") || "0 TON";
 
     cartItems.innerHTML = "";
 
@@ -457,7 +483,7 @@ function updateCart() {
         name.textContent = product.name;
 
         const price = document.createElement("span");
-        price.textContent = product.price + " TON × " + item.quantity;
+        price.textContent = product.price + " " + (product.currency || "TON") + " × " + item.quantity;
 
         info.append(name, price);
 
@@ -490,6 +516,11 @@ function removeFromCart(id) {
 ========================= */
 
 giftGrid.addEventListener("click", function(event) {
+    const cartButton = event.target.closest(".card-cart-button");
+    if (cartButton) {
+        addToCart(cartButton.closest(".gift-card").dataset.id);
+        return;
+    }
     const button = event.target.closest(".details-button");
     if (!button) return;
 
@@ -659,14 +690,10 @@ document.querySelector("#checkoutButton").addEventListener("click", async functi
 ========================= */
 
 async function loadGiftsFromServer() {
+    catalogLoadStatus = "loading";
+    document.dispatchEvent(new Event("giftly:catalog-loading"));
     try {
-        const response = await fetch(`${API_URL}/gifts`);
-
-        if (!response.ok) {
-            throw new Error("Ошибка получения каталога: " + response.status);
-        }
-
-        const data = await response.json();
+        const data = await GiftlyApi.request("/gifts");
 
         if (!Array.isArray(data.gifts)) {
             throw new Error("Сервер вернул неправильный формат каталога");
@@ -684,10 +711,12 @@ async function loadGiftsFromServer() {
         filterProducts();
         updateFavorites();
         updateCart();
-
-        console.log("GIFTLY: каталог успешно загружен!", products);
+        catalogLoadStatus = "ready";
+        document.dispatchEvent(new CustomEvent("giftly:catalog-loaded", { detail: products }));
 
     } catch (error) {
+        catalogLoadStatus = "error";
+        document.dispatchEvent(new Event("giftly:catalog-error"));
         console.error("Ошибка загрузки каталога:", error);
         showToast("Не удалось загрузить каталог");
     }
@@ -697,8 +726,6 @@ async function loadGiftsFromServer() {
 /* =========================
    ЗАПУСК GIFTLY
 ========================= */
-
-console.log("GIFTLY 2.0 запускается...");
 
 loadGiftsFromServer();
 async function checkAuth() {

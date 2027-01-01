@@ -1113,3 +1113,183 @@ tbody tr:last-child td {
 #giftImagePreview[hidden] {
     display: none;
 }
+/* Улучшенные карточки статистики */
+
+.stat-card {
+    background: linear-gradient(145deg, #191526, #12101a);
+    border: 1px solid #302640;
+    border-radius: 16px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.25s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    border-color: #8055c7;
+    box-shadow: 0 10px 30px rgba(120, 75, 200, 0.12);
+}
+
+.stat-top {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+.stat-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    font-size: 17px;
+}
+
+.stat-value {
+    font-size: 32px;
+    font-weight: 800;
+    margin-top: 20px;
+    letter-spacing: -1px;
+}
+
+.stat-description {
+    font-size: 11px;
+    margin-top: 8px;
+}
+
+/* Общие стили кнопок админ-панели */
+button {
+    font-family: inherit;
+    color: #e9e1fa;
+    background: #29223a;
+    border: 1px solid #443657;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background 0.18s, border-color 0.18s, box-shadow 0.18s, transform 0.18s;
+}
+
+button:hover {
+    background: #382b50;
+    border-color: #7855ab;
+}
+
+button:focus-visible {
+    outline: 2px solid #b69aff;
+    outline-offset: 3px;
+}
+
+button:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.primary-button,
+#saveGiftButton {
+    color: #fff;
+    background: linear-gradient(110deg, #9562f7, #7040d8);
+    border: 1px solid #9a72f5;
+    box-shadow: 0 4px 14px #7040d83b;
+}
+
+.primary-button:hover,
+#saveGiftButton:hover {
+    background: linear-gradient(110deg, #a477ff, #8050e8);
+}
+
+.secondary-button,
+#cancelGiftButton,
+#closeOrderButton,
+.modal-close {
+    padding: 10px 15px;
+    color: #e3d8fa;
+    background: #29223a;
+    border: 1px solid #443657;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.secondary-button:hover,
+#cancelGiftButton:hover,
+#closeOrderButton:hover,
+.modal-close:hover {
+    background: #392c50;
+    border-color: #7855ab;
+}
+
+.modal-close {
+    padding: 0;
+    width: 36px;
+    height: 36px;
+    font-size: 22px;
+}
+
+.action-edit,
+.action-copy,
+.action-delete {
+    padding: 9px 12px;
+    border: 1px solid #4b3868;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    margin: 0 5px 4px 0;
+}
+
+.action-edit,
+.action-copy {
+    color: #d3baff;
+    background: #2b2042;
+}
+
+.action-edit:hover,
+.action-copy:hover {
+    color: #fff;
+    background: #56358b;
+}
+
+.action-delete {
+    color: #ff9aaf;
+    background: #381e2b;
+    border-color: #653144;
+}
+
+.action-delete:hover {
+    color: #fff;
+    background: #a93650;
+}
+
+.logout-button {
+    color: #e9a1b4;
+    background: #2d1c2a;
+    border: 1px solid #593044;
+}
+
+.logout-button:hover {
+    color: #fff;
+    background: #593044;
+}
+
+.quick-actions button {
+    color: #ddd1f2;
+    background: #211a30;
+    border: 1px solid #403253;
+}
+
+.quick-actions button:hover {
+    background: #332448;
+    border-color: #7855ab;
+}
+
+#orderStatusSelect {
+    display: block;
+    width: 100%;
+    margin: 10px 0 14px;
+    padding: 11px 12px;
+    color: #e9e1fa;
+    background: #211a30;
+    border: 1px solid #443657;
+    border-radius: 9px;
+}

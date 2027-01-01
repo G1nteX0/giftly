@@ -1,0 +1,88 @@
+.catalog-source-switch {
+    flex-wrap: wrap;
+    display: inline-flex;
+    gap: 5px;
+    padding: 5px;
+    margin-bottom: 20px;
+    border: 1px solid #392c4b;
+    border-radius: 13px;
+    background: #171322;
+}
+
+.catalog-source-switch button,
+.telegram-catalog-heading button {
+    padding: 10px 15px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: #bdb0cf;
+    background: transparent;
+    font-weight: 600;
+}
+
+.catalog-source-switch button[aria-pressed="true"] {
+    color: #f3eaff;
+    background: #412963;
+    border-color: #7754a5;
+}
+
+.telegram-catalog-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.telegram-catalog-note {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.telegram-catalog-heading button,
+.telegram-gift-link {
+    color: #e6d5ff;
+    background: #342447;
+    border: 1px solid #624680;
+    border-radius: 10px;
+}
+
+.telegram-card .telegram-preview {
+    position: relative;
+    z-index: 2;
+    width: 65%;
+    height: 75%;
+    object-fit: contain;
+    filter: drop-shadow(0 10px 16px #10091b66);
+}
+
+.telegram-card h3 {
+    color: #f7f0ff;
+    font-size: 20px;
+}
+
+.telegram-gift-link {
+    display: inline-block;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.telegram-gift-link:hover,
+.telegram-catalog-heading button:hover {
+    background: #583680;
+}
+
+.market-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.market-filters .search { flex: 1 1 220px; }
+.market-price {
+    color: #e6d5ff;
+    font-weight: 700;
+    margin: 10px 0;
+}

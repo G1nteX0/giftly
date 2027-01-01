@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Оплата NFT — GIFTLY</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="home-refresh.css">
+    <link rel="stylesheet" href="payments.css">
+    <link rel="stylesheet" href="design.css">
+</head>
+<body>
+    <header class="header"><a href="/" class="logo">GIFTLY<span>.</span></a>
+        <nav class="nav"><a href="/">Каталог</a><a href="auth.html">Войти в аккаунт</a></nav>
+    </header>
+    <main class="payment-page">
+        <p class="eyebrow">GIFTLY</p>
+        <h1>Тестовая оплата NFT</h1>
+        <p>Демонстрационные подарки GIFTLY.</p>
+        <p id="paymentMessage" role="status">Загрузка…</p>
+        <div id="testConfirmation" hidden>
+            <p>Имитация оплаты. Деньги не списываются, подарок не передаётся.</p>
+            <button type="button" class="primary-button" data-decision="paid">Подтвердить тест</button>
+            <button type="button" class="secondary-button" data-decision="cancel">Отменить</button>
+        </div>
+        <form id="nftCheckout" hidden>
+            <label>Подарок<select id="nftOffer" required></select></label>
+            <label>Тестовый ID получателя
+                <input id="nftRecipient" inputmode="numeric" pattern="[1-9][0-9]{0,14}" value="123456">
+            </label>
+            <p>Можно указать любое тестовое число. Telegram не используется.</p>
+            <button type="submit" class="primary-button">Перейти к тестовой оплате</button>
+        </form>
+    </main>
+    <script src="app-core.js"></script>
+    <script src="payments.js?v=3"></script>
+</body>
+</html>

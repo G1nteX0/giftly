@@ -1,0 +1,23 @@
+.payment-page {
+    max-width: 640px;
+    margin: 48px auto;
+    padding: 28px;
+    border: 1px solid #392c4b;
+    border-radius: 20px;
+    background: #191424;
+}
+.payment-page form:not([hidden]), .payment-page label {
+    display: grid;
+    gap: 12px;
+}
+.payment-page form:not([hidden]) { gap: 18px; margin-top: 24px; }
+.payment-page input, .payment-page select {
+    width: 100%;
+    padding: 12px;
+    color: #f3eaff;
+    background: #282034;
+    border: 1px solid #624680;
+    border-radius: 10px;
+}
+.payment-page p { color: #c5b7d5; }
+@media (max-width: 700px) { .payment-page { margin: 16px; padding: 20px; } }

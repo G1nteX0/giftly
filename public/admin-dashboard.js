@@ -1,7 +1,5 @@
 
-const API_URL = location.hostname === "localhost"
-    ? "http://localhost:3000/api"
-    : "/api";
+const API_URL = GiftlyApi.base;
 
 let editingGiftId = null;
 let allGifts = [];
@@ -176,7 +174,18 @@ function renderGifts(gifts) {
             deleteGift(gift.id);
         });
 
-        actionsCell.append(editButton, deleteButton);
+        const copyButton = document.createElement("button");
+        copyButton.textContent = "Копировать";
+        copyButton.className = "action-copy";
+        copyButton.addEventListener("click", () => {
+            editGift(gift);
+            editingGiftId = null;
+            document.getElementById("modalTitle").textContent = "Копия подарка";
+            document.getElementById("giftName").value = gift.name + " (копия)";
+            saveButton.textContent = "Создать копию";
+        });
+
+        actionsCell.append(editButton, copyButton, deleteButton);
 
         row.append(
             nameCell,
@@ -239,6 +248,7 @@ async function loadGifts() {
 // ===== ЗАГРУЗКА ЗАКАЗОВ =====
 
 async function loadOrders() {
+    updateOrderInsights("loading");
     const tableBody = document.getElementById("ordersTableBody");
 
     tableBody.innerHTML = `
@@ -260,8 +270,10 @@ async function loadOrders() {
 
         allOrders = data.orders;
         renderOrders();
+        updateOrderInsights("ready");
 
     } catch (error) {
+        updateOrderInsights("error");
         console.error("Ошибка загрузки заказов:", error);
 
         tableBody.innerHTML = `
@@ -278,12 +290,14 @@ function renderOrders() {
 
     tableBody.replaceChildren();
 
-    if (allOrders.length === 0) {
+    const visibleOrders = getFilteredOrders();
+    updateOrderResultCount(visibleOrders.length, allOrders.length);
+    if (visibleOrders.length === 0) {
         const row = document.createElement("tr");
         const cell = document.createElement("td");
 
         cell.colSpan = 7;
-        cell.textContent = "Заказов пока нет.";
+        cell.textContent = allOrders.length ? "По выбранным условиям заказов нет." : "Заказов пока нет.";
 
         row.appendChild(cell);
         tableBody.appendChild(row);
@@ -297,7 +311,7 @@ function renderOrders() {
         cancelled: "Отменён"
     };
 
-    allOrders.forEach(order => {
+    visibleOrders.forEach(order => {
         const row = document.createElement("tr");
 
         const values = [
@@ -320,43 +334,138 @@ function renderOrders() {
 
         detailsButton.textContent = "Подробнее";
         detailsButton.className = "secondary-button";
-        detailsButton.dataset.orderId = order.id;
 
+        detailsButton.addEventListener("click", () => {
+    console.log("Нажата кнопка заказа:", order.id);
+    showOrderDetails(order.id);
+});
         actionCell.appendChild(detailsButton);
         row.appendChild(actionCell);
 
         tableBody.appendChild(row);
     });
 }
-// ===== ПЕРЕКЛЮЧЕНИЕ РАЗДЕЛОВ =====
+// ===== ПОДРОБНОСТИ ЗАКАЗА =====
 
-const overviewSections = [
-    document.getElementById("welcomeSection"),
-    document.getElementById("statsSection"),
-    document.getElementById("giftsSection"),
-    document.getElementById("bottomSection")
+async function showOrderDetails(orderId) {
+    const orderModal = document.getElementById("orderModal");
+    const orderDetails = document.getElementById("orderDetails");
+    const orderModalTitle = document.getElementById("orderModalTitle");
+
+    orderModalTitle.textContent = `Заказ №${orderId}`;
+    orderDetails.textContent = "Загрузка информации...";
+
+    orderModal.classList.add("active");
+
+    try {
+        const response = await fetch(`${API_URL}/admin/orders/${orderId}`, {
+            credentials: "include"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Не удалось загрузить заказ.");
+        }
+
+        const order = data.order;
+
+        orderDetails.replaceChildren();
+
+        const customer = document.createElement("p");
+        customer.textContent = `Покупатель: ${order.username} (${order.email})`;
+
+        const total = document.createElement("p");
+        total.textContent = `Сумма: ${order.total_amount} ${order.currency}`;
+
+        const status = document.createElement("p");
+        status.textContent = `Статус: ${order.status}`;
+
+        const itemsTitle = document.createElement("h3");
+        itemsTitle.textContent = "Состав заказа";
+
+        orderDetails.append(customer, total, status, itemsTitle);
+        // Выбор нового статуса
+const statusLabel = document.createElement("label");
+statusLabel.textContent = "Изменить статус заказа:";
+
+const statusSelect = document.createElement("select");
+statusSelect.id = "orderStatusSelect";
+
+const statusOptions = [
+    { value: "pending", text: "Ожидает обработки" },
+    { value: "completed", text: "Выполнен" },
+    { value: "cancelled", text: "Отменён" }
 ];
 
-const ordersSection = document.getElementById("ordersSection");
-const ordersNavLink = document.getElementById("ordersNavLink");
+statusOptions.forEach(option => {
+    const optionElement = document.createElement("option");
 
-ordersNavLink.addEventListener("click", async (event) => {
-    event.preventDefault();
+    optionElement.value = option.value;
+    optionElement.textContent = option.text;
 
-    overviewSections.forEach(section => {
-        section.style.display = "none";
-    });
-
-    ordersSection.style.display = "block";
-
-    document.querySelectorAll(".nav-link").forEach(link => {
-        link.classList.remove("active");
-    });
-
-    ordersNavLink.classList.add("active");
-
-    await loadOrders();
+    statusSelect.appendChild(optionElement);
 });
+
+statusSelect.value = order.status;
+
+const saveStatusButton = document.createElement("button");
+saveStatusButton.textContent = "Сохранить статус";
+saveStatusButton.className = "primary-button";
+
+orderDetails.append(statusLabel, statusSelect, saveStatusButton);
+saveStatusButton.addEventListener("click", async () => {
+    saveStatusButton.disabled = true;
+    saveStatusButton.textContent = "Сохранение...";
+
+    try {
+        const response = await fetch(
+            `${API_URL}/admin/orders/${orderId}/status`,
+            {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                credentials: "include",
+                body: JSON.stringify({
+                    status: statusSelect.value
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Не удалось изменить статус.");
+        }
+
+        showToast(result.message || "Статус обновлён.");
+
+        await loadOrders();
+        await showOrderDetails(orderId);
+
+    } catch (error) {
+        console.error("Ошибка изменения статуса:", error);
+        showToast(error.message);
+    } finally {
+        saveStatusButton.disabled = false;
+        saveStatusButton.textContent = "Сохранить статус";
+    }
+});
+        order.items.forEach(item => {
+            const itemElement = document.createElement("p");
+
+            itemElement.textContent =
+                `${item.gift_name} — ${item.quantity} шт. × ${item.price} ${order.currency}`;
+
+            orderDetails.appendChild(itemElement);
+        });
+
+    } catch (error) {
+        console.error("Ошибка загрузки подробностей заказа:", error);
+        orderDetails.textContent = error.message;
+    }
+}
 // ===== GIFT SEARCH =====
 
 // ===== GIFT SEARCH, FILTER AND SORT =====
@@ -463,6 +572,7 @@ const formMessage = document.getElementById("giftFormMessage");
 // Открытие окна добавления
 function openGiftModal() {
     editingGiftId = null;
+    document.getElementById("modalTitle").textContent = "Добавить подарок";
 
     giftForm.reset();
     formMessage.textContent = "";
@@ -476,6 +586,7 @@ function openGiftModal() {
 // Открытие окна редактирования
 function editGift(gift) {
     editingGiftId = gift.id;
+    document.getElementById("modalTitle").textContent = "Изменить подарок";
 
     giftForm.reset();
     formMessage.textContent = "";
@@ -667,4 +778,21 @@ giftImagePreview.addEventListener("load", () => {
 
 giftImagePreview.addEventListener("error", () => {
     giftImagePreview.hidden = true;
+});
+// ===== ЗАКРЫТИЕ ОКНА ЗАКАЗА =====
+
+const orderModal = document.getElementById("orderModal");
+
+function closeOrderModal() {
+    orderModal.classList.remove("active");
+}
+
+document.getElementById("closeOrderModal").addEventListener("click", closeOrderModal);
+
+document.getElementById("closeOrderButton").addEventListener("click", closeOrderModal);
+
+orderModal.addEventListener("click", (event) => {
+    if (event.target === orderModal) {
+        closeOrderModal();
+    }
 });

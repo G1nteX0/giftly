@@ -1,7 +1,5 @@
 
-const API_URL = location.hostname === "localhost"
-    ? "http://localhost:3000/api"
-    : "/api";
+const API_URL = GiftlyApi.base;
 
 function showOrderError(container, message) {
     const errorText = document.createElement("p");
@@ -51,9 +49,12 @@ const statusNames = {
     cancelled: "Отменён"
 };
 
+
 const orderStatus = document.createElement("p");
+orderStatus.className = `order-status status-${order.status}`;
 orderStatus.textContent =
     `Статус: ${statusNames[order.status] || "Неизвестный статус"}`;
+
 
 
             const orderDate = document.createElement("p");

@@ -6,6 +6,10 @@
     <meta name="theme-color" content="#0b0913">
     <title>GIFTLY — Digital Gifts</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="home-refresh.css">
+    <link rel="stylesheet" href="gift-cards.css">
+    <link rel="stylesheet" href="telegram-gifts.css">
+    <link rel="stylesheet" href="design.css">
 </head>
 <body>
 
@@ -15,6 +19,7 @@
     <nav class="nav">
         <a href="#catalog">Каталог</a>
         <a href="#about">О проекте</a>
+        <a href="payments.html">Оплата NFT</a>
         <a href="admin.html" class="admin-link">Администратор ↗</a>
     </nav>
 
@@ -57,28 +62,34 @@
 
                 <div class="hero-stats">
                     <div>
-                        <strong>04+</strong>
+                        <strong id="heroProductCount">—</strong>
                         <span>Подарков</span>
+                    </div>
+                    <div>
+                        <strong id="heroCategoryCount">—</strong>
+                        <span>Категории</span>
                     </div>
                     <div>
                         <strong>100%</strong>
                         <span>Digital</span>
                     </div>
-                    <div>
-                        <strong>∞</strong>
-                        <span>Возможностей</span>
-                    </div>
                 </div>
             </div>
 
-            <div class="hero-art">
+            <div class="hero-art" aria-label="Подборка дня">
                 <div class="orbit orbit-one"></div>
                 <div class="orbit orbit-two"></div>
                 <div class="hero-glow"></div>
-                <div class="hero-gift">🎁</div>
-                <div class="floating-card floating-one">✨ Unique</div>
-                <div class="floating-card floating-two">💜 Digital</div>
-                <div class="floating-card floating-three">⭐ Collect</div>
+                <span class="hero-art-label">✦ ПОДБОРКА ДНЯ</span>
+                <img class="hero-illustration" src="gift-illustration.svg" alt="" aria-hidden="true">
+                <div class="hero-gift" id="featuredEmoji" aria-hidden="true">🎁</div>
+                <div class="featured-caption">
+                    <div>
+                        <span id="featuredCategory">Коллекция GIFTLY</span>
+                        <strong id="featuredName">Цифровые подарки</strong>
+                    </div>
+                    <button id="featuredButton" type="button" disabled aria-label="Открыть подарок дня">↗</button>
+                </div>
             </div>
         </section>
 
@@ -97,6 +108,12 @@
                 </div>
             </div>
 
+            <div class="catalog-source-switch" aria-label="Источник каталога">
+                <button type="button" data-catalog-source="local" aria-pressed="true">GIFTLY</button>
+                <button type="button" data-catalog-source="telegram" aria-pressed="false">✈ Telegram</button>
+                <button type="button" data-catalog-source="market" aria-pressed="false">Рынок Telegram</button>
+            </div>
+            <div id="localCatalog">
             <div class="catalog-toolbar">
                 <label class="search">
                     <span>⌕</span>
@@ -112,7 +129,20 @@
                     <option value="cheap">Сначала дешевле</option>
                     <option value="expensive">Сначала дороже</option>
                     <option value="name">По названию</option>
+                    <option value="newest">Сначала новые</option>
                 </select>
+
+                <button class="favorites-filter" id="favoritesFilter" type="button" aria-pressed="false">
+                    ♡ Только избранные
+                </button>
+            </div>
+
+            <div class="collection-chips" aria-label="Быстрый выбор категории">
+                <button type="button" data-quick-category="all" aria-pressed="true">Все</button>
+                <button type="button" data-quick-category="popular" aria-pressed="false">✦ Популярные</button>
+                <button type="button" data-quick-category="rare" aria-pressed="false">◇ Редкие</button>
+                <button type="button" data-quick-category="limited" aria-pressed="false">◈ Лимитированные</button>
+                <button type="button" data-quick-category="special" aria-pressed="false">✧ Особенные</button>
             </div>
 
             <div class="catalog-layout">
@@ -162,124 +192,48 @@
                         <span class="live-label">● COLLECTION LIVE</span>
                     </div>
 
-                    <div class="gift-grid" id="giftGrid">
-
-                        <article class="gift-card"
-                            data-id="1"
-                            data-name="Birthday Cake"
-                            data-price="12"
-                            data-category="special"
-                            data-emoji="🎂"
-                            data-color="purple"
-                            data-description="Праздничный цифровой подарок для особенного момента.">
-                            <button class="favorite-button" aria-label="В избранное">♡</button>
-                            <div class="gift-art art-purple">
-                                <span class="art-tag">SPECIAL</span>
-                                <span class="gift-emoji">🎂</span>
-                                <span class="art-number">#001</span>
-                            </div>
-                            <div class="gift-details">
-                                <div class="gift-title-row">
-                                    <h3>Birthday Cake</h3>
-                                    <span class="rarity">★</span>
-                                </div>
-                                <p>Праздничная коллекция</p>
-                                <div class="gift-footer">
-                                    <strong>12 <small>TON</small></strong>
-                                    <button class="details-button">Подробнее ↗</button>
-                                </div>
-                            </div>
-                        </article>
-
-                        <article class="gift-card"
-                            data-id="2"
-                            data-name="Plush Pepe"
-                            data-price="25"
-                            data-category="rare"
-                            data-emoji="🐸"
-                            data-color="blue"
-                            data-description="Коллекционный цифровой персонаж из редкой серии.">
-                            <button class="favorite-button" aria-label="В избранное">♡</button>
-                            <div class="gift-art art-blue">
-                                <span class="art-tag">RARE</span>
-                                <span class="gift-emoji">🐸</span>
-                                <span class="art-number">#002</span>
-                            </div>
-                            <div class="gift-details">
-                                <div class="gift-title-row">
-                                    <h3>Plush Pepe</h3>
-                                    <span class="rarity">★★★</span>
-                                </div>
-                                <p>Редкая коллекция</p>
-                                <div class="gift-footer">
-                                    <strong>25 <small>TON</small></strong>
-                                    <button class="details-button">Подробнее ↗</button>
-                                </div>
-                            </div>
-                        </article>
-
-                        <article class="gift-card"
-                            data-id="3"
-                            data-name="Heart Locket"
-                            data-price="18"
-                            data-category="limited"
-                            data-emoji="💝"
-                            data-color="pink"
-                            data-description="Особенный подарок из ограниченной коллекции.">
-                            <button class="favorite-button" aria-label="В избранное">♡</button>
-                            <div class="gift-art art-pink">
-                                <span class="art-tag">LIMITED</span>
-                                <span class="gift-emoji">💝</span>
-                                <span class="art-number">#003</span>
-                            </div>
-                            <div class="gift-details">
-                                <div class="gift-title-row">
-                                    <h3>Heart Locket</h3>
-                                    <span class="rarity">★★</span>
-                                </div>
-                                <p>Лимитированная серия</p>
-                                <div class="gift-footer">
-                                    <strong>18 <small>TON</small></strong>
-                                    <button class="details-button">Подробнее ↗</button>
-                                </div>
-                            </div>
-                        </article>
-
-                        <article class="gift-card"
-                            data-id="4"
-                            data-name="Stellar"
-                            data-price="9"
-                            data-category="popular"
-                            data-emoji="⭐"
-                            data-color="orange"
-                            data-description="Яркий цифровой подарок из популярной коллекции.">
-                            <button class="favorite-button" aria-label="В избранное">♡</button>
-                            <div class="gift-art art-orange">
-                                <span class="art-tag">POPULAR</span>
-                                <span class="gift-emoji">⭐</span>
-                                <span class="art-number">#004</span>
-                            </div>
-                            <div class="gift-details">
-                                <div class="gift-title-row">
-                                    <h3>Stellar</h3>
-                                    <span class="rarity">★</span>
-                                </div>
-                                <p>Популярная коллекция</p>
-                                <div class="gift-footer">
-                                    <strong>9 <small>TON</small></strong>
-                                    <button class="details-button">Подробнее ↗</button>
-                                </div>
-                            </div>
-                            </article>
-
+                    <div class="catalog-load-state" id="catalogLoadState" role="status">
+                        <span id="catalogLoadMessage">Загружаем подарки…</span>
+                        <button id="retryCatalog" type="button" hidden>Повторить</button>
                     </div>
-
+                    <div class="gift-grid" id="giftGrid"></div>
                     <div class="empty-state" id="emptyMessage" hidden>
                         <span>🔎</span>
                         <h3>Ничего не найдено</h3>
                         <p>Попробуй изменить поисковый запрос или фильтры.</p>
                     </div>
                 </div>
+            </div>
+            </div>
+            <div id="telegramCatalog" hidden>
+                <div class="telegram-catalog-heading">
+                    <p class="telegram-catalog-note">Коллекционные подарки подключённого аккаунта Telegram.</p>
+                    <button id="refreshTelegramCatalog" type="button">Обновить</button>
+                </div>
+                <div class="catalog-load-state" id="telegramCatalogState" role="status">
+                    <span id="telegramCatalogMessage">Загрузка…</span>
+                    <button id="retryTelegramCatalog" type="button" hidden>Повторить</button>
+                </div>
+                <div class="gift-grid" id="telegramGiftGrid"></div>
+            </div>
+            <div id="marketCatalog" hidden>
+                <div class="telegram-catalog-heading">
+                    <p class="telegram-catalog-note" id="marketNote">Предложения перепродажи Telegram.</p>
+                    <button id="refreshMarketCatalog" type="button">Обновить</button>
+                </div>
+                <div class="market-filters">
+                    <label class="search"><span>⌕</span>
+                        <input type="search" id="marketSearch" placeholder="Поиск по подаркам рынка..." aria-label="Поиск по рынку">
+                    </label>
+                    <select id="marketSort" aria-label="Сортировка рынка">
+                        <option value="default">По умолчанию</option>
+                        <option value="name">По названию</option>
+                        <option value="stars">По цене Stars</option>
+                        <option value="ton">По цене TON</option>
+                    </select>
+                </div>
+                <div class="catalog-load-state" id="marketState" role="status"></div>
+                <div class="gift-grid" id="marketGiftGrid"></div>
             </div>
         </section>
 
@@ -349,6 +303,9 @@
 
     <div class="toast" id="toast"></div>
 
+    <script src="app-core.js"></script>
     <script src="script.js"></script>
+    <script src="home-refresh.js"></script>
+    <script src="telegram-gifts.js"></script>
 </body>
 </html>

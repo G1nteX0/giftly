@@ -1,7 +1,5 @@
 
-const API_URL = location.hostname === "localhost"
-    ? "http://localhost:3000/api"
-    : "/api";
+const API_URL = GiftlyApi.base;
 
 const loginForm = document.getElementById("loginForm");
 const loginMessage = document.getElementById("loginMessage");

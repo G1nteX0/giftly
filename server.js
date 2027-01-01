@@ -1,4 +1,3 @@
-const express = require("express");
 const app = require("./backend/server");
 
 const PORT = process.env.PORT || 3000;
